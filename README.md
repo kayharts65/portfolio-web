@@ -15,24 +15,30 @@ python3 -m http.server 8080
 ## Project structure
 
 ```
-index.html                     # Flower home screen + one <section class="page"> per petal
+index.html                     # Rose garden scene + one <section class="page"> window per petal
 style.css                      # Design tokens, layout, responsive + accessibility styles
-script.js                      # Petal page router (#about, #work…), project filters, copy-email
+script.js                      # Zoom/wake/bloom engine, fairy sparkles, page windows + router, filters, copy-email
 assets/
   previews/                    # Screenshots of each project (used in the Work list)
   photos/                      # Your personal photos go here (see below)
   docs/Kayloni_Hartsfield_Resume.pdf
 ```
 
-## How the flower works
+## How the rose garden works
 
-The home screen is a flower. Each petal is a link to a page (`#about`, `#work`, `#experience`, `#leadership`, `#skills`, `#contact`). Clicking a petal opens that page as a full-screen sheet that blooms out of the petal. "Back to the flower", the Escape key, or the browser's back button return home. Links like `yoursite.com/#work` open straight to that page, so you can send recruiters directly to your projects.
+The home screen is a twilight fairy-cottage garden with twinkling fairy lights and a **dead, wilted pink rose**.
 
-**Avatar:** the fairy in the middle of the flower is an inline SVG in `index.html` (search for `AVATAR`). The braids use a small SVG `<pattern>` (`av-braid`), so changing that pattern's colors recolors all of her hair. The wings are a separate `<svg class="wings">` just above the petals in the markup, and pixie dust is section 5 of `script.js`. Edit its colors there, or swap the `<svg>` for `<img src="assets/photos/headshot.jpg" alt="...">` to use a photo.
+1. **Scroll in** (or pinch / swipe up on a phone) to step toward the rose.
+2. **Wake it with your fairy light.** Moving the cursor over the rose (or dragging a finger on touch screens) leaves sparkles and slowly brings it back to life.
+3. **Click the rose** and it blooms. The six outer petals are the menu: About me, My work, Experience, Leadership, Skills, Contact.
+4. **Click a petal** and its page opens as a desktop-style window that grows out of the petal. Use the **‹ ›** arrows (or the Left/Right arrow keys) for the next petal page.
+5. **Return to the rose** with **Esc**, the red window dot, scrolling up past the top of the page, or swiping down on a phone.
 
-**Adding a petal:** add an `<li class="petal" style="--i:N">` in the flower, and a matching `<section class="page">`. The petals are spaced 60° apart for six, so change `--i * 60deg` in `style.css` (`.petal`) to `360 / count`.
+Deep links such as `yoursite.com/#work` skip the animation and open straight to that page. A visible **"Skip the magic"** text menu at the bottom lets anyone jump to a page without playing with the rose, and `prefers-reduced-motion` and no-JS visitors get a plain, readable page.
 
-**Lo-fi radio:** the music player at the bottom is generated with the Web Audio API (`LofiRadio` in `script.js`). To add or change a song, edit the `TRACKS` list: each track has a name, a tempo (`bpm`), and four chords written as MIDI note numbers (60 = middle C).
+**How it's built:** the scene is plain HTML/SVG. Two CSS variables on `.stage` drive everything: `--z` (how far you've zoomed in, 0 to 1) and `--v` (how alive the rose is, 0 wilted to 1 in bloom). `script.js` eases them each frame from scroll, cursor, and click input, and the CSS turns them into petal rotation, cupping, colour, and parallax. The outer ring of petals (`.ring0`) is the clickable menu; the inner rings are decoration. Fairy lights are the `.lights` layer (bulbs twinkle with CSS animation), and the cottage, foliage, and ground are separate SVG layers with parallax multipliers (`--k`).
+
+**Adding a petal page:** add a `<section class="page" id="name">` and a matching `<a class="petal petal-menu" data-page="name">` in the outer ring plus a `.petal-label` entry. Six petals sit 60° apart (`--a`), so re-space them if you change the count.
 
 ## Adding your photos
 

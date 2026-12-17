@@ -136,6 +136,15 @@ Breakpoints at 980px, 820px, and 520px. Tested at 1440px and 390px with no horiz
 - The footer year updates automatically.
 - `README.md` explains how to run the site, add photos, add projects, and deploy to GitHub Pages or Netlify.
 
+## Update 5: fairy-cottage rose garden
+Replaces the cozy-room / lo-fi flower home screen.
+- **Scroll in, wake, bloom:** the home page opens on a dead pink rose in a fairy-cottage garden. Scrolling steps toward it, moving the cursor (with a trail of fairy sparkles) wakes it, and clicking blooms it. See the README for the full flow.
+- **Petals open desktop-style windows** that grow from the clicked petal, with a title bar, address pill, `n / 6` counter, and previous/next arrows. Esc, the red dot, scrolling up, or a swipe down returns to the rose.
+- **Look:** softer, more realistic petals (layered rings, cupping, gentle veins, dew) with a dusk-lilac sky, ivy-wrapped twinkling fairy lights, a thatched cottage, foxgloves, daisies, mushrooms, bokeh, and drifting fallen petals.
+- **Removed from home:** lo-fi radio, avatar, wings, and the cozy room (all still in git history).
+- **Accessibility:** "Skip the magic" text menu, skip link, focus moves into the opened window and back to its petal, `aria-live` hint text, reduced-motion and no-JS fallbacks, labels in their own layer so inner petals never clip them.
+- **Mobile:** hint, quick links, and arrows are laid out for 390px wide screens with no horizontal overflow.
+
 ## Still to do
 - [x] Headshot added
 - [ ] Add `assets/photos/about.jpg` (candid photo) and optional `leadership.jpg`
