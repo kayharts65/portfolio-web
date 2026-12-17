@@ -61,7 +61,7 @@ Each project row has a **preview**, date, solo or team context, a description, *
 Grouped chips for Languages, Tools, Research & Emerging Tech, and Professional skills.
 
 ### 📬 Contact
-- Four large, clearly labeled cards: **Email, LinkedIn, GitHub, Résumé**, each with an icon and visible text (not icon-only).
+- Five large, clearly labeled cards: **Email, Phone (tap to call), LinkedIn, GitHub, Résumé**, each with an icon and visible text (not icon-only).
 - **Get in touch** (mailto) and **Copy email address** buttons. The copy button confirms through a `role="status"` live region.
 
 ## ♿ Accessibility
@@ -82,10 +82,10 @@ Breakpoints at 980px, 820px, and 520px. Tested at 1440px and 390px with no horiz
 
 ## Still to do
 - [ ] Add personal photos to `assets/photos/` (`headshot.jpg`, `about.jpg`, optional `leadership.jpg`)
-- [ ] Confirm GPA (one résumé says 3.8, the other 4.0)
+- [x] Confirm GPA: 3.8
 - [ ] Enable GitHub Pages on the project repos so code-only projects can get "Live demo" buttons
 - [ ] The Memory Game repo is missing its `assets/` fruit images, so the live game shows empty cards
-- [ ] Decide whether the résumé PDF (which includes a phone number) should stay public
+- [x] Email and phone confirmed OK to be public
 
 ## How to test
 1. Run `python3 -m http.server 8080` in the repo, then open http://localhost:8080
