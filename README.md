@@ -28,7 +28,7 @@ assets/
 
 The home screen is a flower. Each petal is a link to a page (`#about`, `#work`, `#experience`, `#leadership`, `#skills`, `#contact`). Clicking a petal opens that page as a full-screen sheet that blooms out of the petal. "Back to the flower", the Escape key, or the browser's back button return home. Links like `yoursite.com/#work` open straight to that page, so you can send recruiters directly to your projects.
 
-**Avatar:** the face in the middle of the flower is an inline SVG in `index.html` (search for `AVATAR`). Edit its colors there, or swap the `<svg>` for `<img src="assets/photos/headshot.jpg" alt="...">` to use a photo.
+**Avatar:** the fairy in the middle of the flower is an inline SVG in `index.html` (search for `AVATAR`). The braids use a small SVG `<pattern>` (`av-braid`), so changing that pattern's colors recolors all of her hair. The wings are a separate `<svg class="wings">` just above the petals in the markup, and pixie dust is section 5 of `script.js`. Edit its colors there, or swap the `<svg>` for `<img src="assets/photos/headshot.jpg" alt="...">` to use a photo.
 
 **Adding a petal:** add an `<li class="petal" style="--i:N">` in the flower, and a matching `<section class="page">`. The petals are spaced 60° apart for six, so change `--i * 60deg` in `style.css` (`.petal`) to `360 / count`.
 

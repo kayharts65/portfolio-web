@@ -145,3 +145,50 @@ if (copyButton && navigator.clipboard) {
 // ---------- 4. Keep the footer year current ----------
 
 document.getElementById("year").textContent = new Date().getFullYear();
+
+
+// ---------- 5. Pixie dust (decorative; skipped for reduced motion) ----------
+
+if (!prefersReducedMotion) {
+    const MAX_DUST = 60;
+    let lastDust = 0;
+
+    function sprinkle(x, y, { spread = 40, fall = 50, size = 8, star = false } = {}) {
+        if (document.querySelectorAll(".dust").length > MAX_DUST) return;
+        const dot = document.createElement("span");
+        dot.className = star ? "dust star" : "dust";
+        dot.setAttribute("aria-hidden", "true");
+        dot.style.left = `${x}px`;
+        dot.style.top = `${y}px`;
+        dot.style.setProperty("--s", `${size * (0.5 + Math.random())}px`);
+        dot.style.setProperty("--dx", `${(Math.random() - 0.5) * spread}px`);
+        dot.style.setProperty("--dy", `${fall * (0.4 + Math.random())}px`);
+        dot.style.setProperty("--t", `${0.7 + Math.random() * 0.6}s`);
+        document.body.appendChild(dot);
+        dot.addEventListener("animationend", () => dot.remove());
+    }
+
+    // Sparkle trail behind the mouse on the home screen
+    garden.addEventListener("pointermove", (event) => {
+        if (event.pointerType !== "mouse") return;
+        const now = performance.now();
+        if (now - lastDust < 35) return;
+        lastDust = now;
+        sprinkle(event.clientX, event.clientY, { star: Math.random() < 0.3 });
+    });
+
+    // A burst of magic when a petal is chosen
+    document.querySelectorAll(".petal a").forEach((petal) => {
+        petal.addEventListener("click", () => {
+            const box = petal.getBoundingClientRect();
+            const cx = box.left + box.width / 2;
+            const cy = box.top + box.height / 2;
+            for (let i = 0; i < 18; i++) {
+                sprinkle(cx, cy, { spread: 220, fall: (Math.random() - 0.5) * 220, size: 10, star: i % 3 === 0 });
+            }
+        });
+    });
+} else {
+    // Hold the wing flutter still
+    document.querySelector(".wings")?.pauseAnimations();
+}

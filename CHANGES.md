@@ -1,5 +1,18 @@
 # What changed
 
+## Update 3: Fairy avatar that looks like Kayloni
+
+- **New avatar based on Kayloni's photo:** long burgundy box braids with a center part, black rectangular glasses, a big bright smile, a black ribbed mock-neck top with a silver necklace, silver stud earrings, and a wisteria sprig tucked in her braids. It's drawn in a soft, cozy-game illustration style (warm palette, soft brown outlines, gentle shading) and is an original character, not a copy of any existing game's or film's art.
+- **Fairy magic:**
+  - Iridescent wisteria-lavender wings flutter behind the flower, peeking out between the petals.
+  - A warm golden glow pulses around her.
+  - Pixie dust trails the mouse cursor on the home screen, and sparkles burst when you click a petal.
+  - Golden stars twinkle in the background.
+- **Real headshot added:** `assets/photos/headshot.jpg` (Kayloni among wisteria) now fills the About page portrait and is the social-share image.
+- The avatar circle is larger, so her face reads clearly.
+- The avatar glow no longer blocks clicks on the inner parts of the petals.
+- Reduced-motion users get no wing flutter, glow pulse, twinkles, or pixie dust.
+
 ## Update 2: Creative "flower" redesign
 
 The home screen is no longer a scrolling page. It's now an interactive **rose-toned flower**. (Roses are Kayloni's favorite flower; she wrote about them on her first website.)
@@ -102,7 +115,8 @@ Breakpoints at 980px, 820px, and 520px. Tested at 1440px and 390px with no horiz
 - `README.md` explains how to run the site, add photos, add projects, and deploy to GitHub Pages or Netlify.
 
 ## Still to do
-- [ ] Add personal photos to `assets/photos/` (`headshot.jpg`, `about.jpg`, optional `leadership.jpg`)
+- [x] Headshot added
+- [ ] Add `assets/photos/about.jpg` (candid photo) and optional `leadership.jpg`
 - [x] Confirm GPA: 3.8
 - [ ] Enable GitHub Pages on the project repos so code-only projects can get "Live demo" buttons
 - [ ] The Memory Game repo is missing its `assets/` fruit images, so the live game shows empty cards
