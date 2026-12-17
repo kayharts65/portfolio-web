@@ -145,6 +145,11 @@ Replaces the cozy-room / lo-fi flower home screen.
 - **Accessibility:** "Skip the magic" text menu, skip link, focus moves into the opened window and back to its petal, `aria-live` hint text, reduced-motion and no-JS fallbacks, labels in their own layer so inner petals never clip them.
 - **Mobile:** hint, quick links, and arrows are laid out for 390px wide screens with no horizontal overflow.
 
+## Update 6: enchanted rose on a plain gradient
+- **Background** is now just a soft plum-to-rose gradient with twinkling fairy lights. The cottage, foliage, ground, ivy, bokeh and light rays are gone.
+- **A more realistic rose:** velvety layered petals with rolled edges, a tight spiral heart, and deeper rose colour, replacing the flatter flower look.
+- **Beauty and the Beast effect:** when dormant the rose droops and its petal edges look dried and mauve, but light glows from inside it (pulsing halo, glowing heart, glowing edge), and glowing petals slowly fall. Waking and blooming brightens it to full colour.
+
 ## Still to do
 - [x] Headshot added
 - [ ] Add `assets/photos/about.jpg` (candid photo) and optional `leadership.jpg`
