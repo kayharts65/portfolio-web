@@ -1,0 +1,95 @@
+# What changed: starter template → full portfolio
+
+## Summary
+
+This update turns the starter template (commit "Add starter portfolio template") into a full portfolio aimed at **software development, project management, and UI/UX design** internships. All content comes from Kayloni's two résumés and her GitHub repositories. I kept the original palette (blush / rose / berry) and fonts (Playfair Display + DM Sans) so the site still looks and feels like hers.
+
+## What changed
+
+### 🧭 Navigation
+- **Sticky, frosted nav bar** with links to About, Work, Experience, Leadership, Skills, and a highlighted **Contact** button.
+- **Active-section highlighting**: the nav link for the section on screen is highlighted (`aria-current`).
+- **Mobile menu**: a hamburger toggle with `aria-expanded`. It closes when you pick a link or press Escape. If JavaScript is off, the links still show.
+
+### ✨ Hero
+- New eyebrow that names the three target roles: *Software Development · Project Management · UI/UX Design*.
+- Kept the tagline *"Creating possibilities through technology."* and added her full name and a short intro.
+- Two calls to action: **Explore my work** and **View résumé (PDF)**.
+- Quick-facts row: 13 projects, 3.8 GPA (Honors CS), 4+ years of coding.
+- **Portrait frame** with an "Open to internships" badge. It shows a "KH" monogram until `assets/photos/headshot.jpg` is added.
+
+### 👋 About
+- Bio covering the path from her first website in 7th grade, to TSA, to Girls Who Code, to Texas Tech Honors and the HiACE Lab.
+- Education card (Texas Tech, Honors B.S. CS, 2025–2029).
+- **"What I bring to a team"**: three cards, one per target role, each backed by real experience.
+- Candid photo slot (`assets/photos/about.jpg`) with a styled placeholder.
+
+### 💼 Work: all 13 projects in one list
+Each project row has a **preview**, date, solo or team context, a description, *my role / highlights*, tech tags, and **Visit site** / **View code** buttons.
+
+| Project | Preview | Links |
+|---|---|---|
+| Lava Zen (2026) | Screenshot | Code |
+| Career Match, Engineering team project (2025) | Screenshot | Code |
+| Strawberry Shortcake To-Do List (2025) | Screenshot | Code |
+| Fruit Memory Game (2025) | Screenshot | Code |
+| Purple Calculator (2025) | Screenshot | Code |
+| Confetti Tester (2025) | Screenshot | Code |
+| Personal Website v1 (2024) | Screenshot | Live + Code |
+| TSA Green Energy (2023–24) | Designed cover | Live |
+| Flooding Facts (2023–24) | Designed cover | Live |
+| Starlite, TSA Regional & State (2022–23) | Screenshot | Live + Code |
+| Forest Fire Awareness (2022–23) | Designed cover | Live |
+| Activist Toolkit, Girls Who Code (2022) | Screenshot | Live + Code |
+| Oil Spills, first website (7th grade) | Designed cover | Live |
+
+- Preview screenshots were rendered from each repository and saved in `assets/previews/`. Sites with no local source (Wix and Netlify-only) get a matching gradient cover card.
+- **Filters**: All · Software Dev · UI/UX Design · Team & PM · Competitions. These use `aria-pressed` toggle buttons, and an `aria-live` status line announces how many projects are showing.
+- Team projects spell out her **specific contributions** (taken from the Engineering project README and her old site), which matters most for PM roles.
+
+### 🏢 Experience (timeline)
+- HiACE Lab, Undergraduate Research Assistant (Feb 2026 – Present)
+- Aquatic Advisors, Manager, Head Guard & Water Aerobics Instructor (2023–2026, seasonal): framed as team management and leadership
+- Girls Who Code × JPMorgan Chase, Summer Immersion Student (2022)
+
+### 🌟 Leadership & Involvement
+- Cards for MLT, ColorStack (Event Coordinator), CodePath (Operations), Career.edYOU Academy, Fostering the Future (Ambassador), and SWE.
+- An **Honors & Recognition** list (Honors College, College Board National African American Recognition Program, JPMC Youth Talent Network, GWC certificate, TSA).
+- Optional banner photo slot (`assets/photos/leadership.jpg`). The slot is removed automatically when no file is there.
+
+### 🛠 Skills
+Grouped chips for Languages, Tools, Research & Emerging Tech, and Professional skills.
+
+### 📬 Contact
+- Four large, clearly labeled cards: **Email, LinkedIn, GitHub, Résumé**, each with an icon and visible text (not icon-only).
+- **Get in touch** (mailto) and **Copy email address** buttons. The copy button confirms through a `role="status"` live region.
+
+## ♿ Accessibility
+- Skip-to-content link, semantic landmarks (`header`, `nav`, `main`, `footer`), and labeled sections (`aria-labelledby`).
+- Visible `:focus-visible` outlines on everything interactive. Touch targets are at least 44px.
+- **Color contrast fixed**: the starter used dusty rose (`#B87987`) as hover text and button backgrounds, which is only about 3.3:1 against white. Text now uses berry (`#713B4B`, 8.6:1) or a new muted ink (`#5E5157`, 7.4:1). Dusty rose is kept for decoration only.
+- Links that open a new tab say so to screen readers. Decorative arrows and icons use `aria-hidden`.
+- **Bug fix**: in the starter, `.reveal` sections started at `opacity: 0`, so with JavaScript off the whole page below the hero was invisible. Hiding now applies only when JS is running (`html.js`).
+- Respects `prefers-reduced-motion`: no scroll animations or smooth scrolling.
+
+## 📱 Responsive
+Breakpoints at 980px, 820px, and 520px. Tested at 1440px and 390px with no horizontal overflow. On mobile, project rows stack, the timeline switches to a single column, and the contact cards go from 4 columns to 2 to 1.
+
+## 🔎 Other
+- SEO / social: a real `<title>`, a meta description, Open Graph tags, and an inline SVG "K." favicon.
+- The footer year updates automatically.
+- `README.md` explains how to run the site, add photos, add projects, and deploy to GitHub Pages or Netlify.
+
+## Still to do
+- [ ] Add personal photos to `assets/photos/` (`headshot.jpg`, `about.jpg`, optional `leadership.jpg`)
+- [ ] Confirm GPA (one résumé says 3.8, the other 4.0)
+- [ ] Enable GitHub Pages on the project repos so code-only projects can get "Live demo" buttons
+- [ ] The Memory Game repo is missing its `assets/` fruit images, so the live game shows empty cards
+- [ ] Decide whether the résumé PDF (which includes a phone number) should stay public
+
+## How to test
+1. Run `python3 -m http.server 8080` in the repo, then open http://localhost:8080
+2. Click each filter and check the project count message.
+3. Narrow the window to phone width, open and close the menu, and press Escape.
+4. Tab through the page and check that every control shows a focus ring.
+
