@@ -15,14 +15,22 @@ python3 -m http.server 8080
 ## Project structure
 
 ```
-index.html                     # All page content (projects, experience, contact…)
+index.html                     # Flower home screen + one <section class="page"> per petal
 style.css                      # Design tokens, layout, responsive + accessibility styles
-script.js                      # Scroll reveal, mobile menu, project filters, copy-email
+script.js                      # Petal page router (#about, #work…), project filters, copy-email
 assets/
   previews/                    # Screenshots of each project (used in the Work list)
   photos/                      # Your personal photos go here (see below)
   docs/Kayloni_Hartsfield_Resume.pdf
 ```
+
+## How the flower works
+
+The home screen is a flower. Each petal is a link to a page (`#about`, `#work`, `#experience`, `#leadership`, `#skills`, `#contact`). Clicking a petal opens that page as a full-screen sheet that blooms out of the petal. "Back to the flower", the Escape key, or the browser's back button return home. Links like `yoursite.com/#work` open straight to that page, so you can send recruiters directly to your projects.
+
+**Avatar:** the face in the middle of the flower is an inline SVG in `index.html` (search for `AVATAR`). Edit its colors there, or swap the `<svg>` for `<img src="assets/photos/headshot.jpg" alt="...">` to use a photo.
+
+**Adding a petal:** add an `<li class="petal" style="--i:N">` in the flower, and a matching `<section class="page">`. The petals are spaced 60° apart for six, so change `--i * 60deg` in `style.css` (`.petal`) to `360 / count`.
 
 ## Adding your photos
 

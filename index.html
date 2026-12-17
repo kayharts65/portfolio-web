@@ -28,40 +28,137 @@
 
 <body>
 
-    <a class="skip-link" href="#main">Skip to main content</a>
+    <a class="skip-link" href="#flower">Skip to the page menu</a>
 
     <!-- ============ NAVIGATION ============ -->
-    <header class="navbar">
-        <a href="#top" class="logo" aria-label="Kayloni Hartsfield, back to top">K<span aria-hidden="true">.</span></a>
-
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-            <span class="nav-toggle-bar" aria-hidden="true"></span>
-            <span class="visually-hidden">Menu</span>
-        </button>
-
-        <nav id="site-nav" aria-label="Main">
-            <a href="#about">About</a>
-            <a href="#work">Work</a>
-            <a href="#experience">Experience</a>
-            <a href="#leadership">Leadership</a>
-            <a href="#skills">Skills</a>
-            <a href="#contact" class="nav-cta">Contact</a>
-        </nav>
-    </header>
-
     <main id="main">
 
-        <!-- ============ HERO ============ -->
-        <section class="hero" id="top" aria-labelledby="hero-title">
-            <div class="hero-text">
-                <p class="eyebrow">SOFTWARE DEVELOPMENT · PROJECT MANAGEMENT · UI/UX DESIGN</p>
+        <!-- ============ HOME: THE FLOWER ============ -->
+        <section class="garden" id="home" aria-labelledby="garden-title">
+            <div class="falling-petals" aria-hidden="true">
+                <span style="--x:6%;--d:0s;--t:14s;--s:1"></span>
+<span style="--x:18%;--d:5s;--t:17s;--s:0.7"></span>
+<span style="--x:29%;--d:2s;--t:13s;--s:0.9"></span>
+<span style="--x:41%;--d:8s;--t:19s;--s:0.6"></span>
+<span style="--x:55%;--d:1s;--t:15s;--s:1.1"></span>
+<span style="--x:66%;--d:6s;--t:18s;--s:0.8"></span>
+<span style="--x:77%;--d:3s;--t:14s;--s:0.7"></span>
+<span style="--x:88%;--d:9s;--t:16s;--s:1"></span>
+<span style="--x:94%;--d:4s;--t:20s;--s:0.6"></span>
+<span style="--x:12%;--d:11s;--t:18s;--s:0.8"></span>
+            </div>
 
-                <h1 id="hero-title">
+            <header class="garden-head">
+                <p class="eyebrow">SOFTWARE DEVELOPMENT · PROJECT MANAGEMENT · UI/UX DESIGN</p>
+                <h1 id="garden-title">Kayloni Hartsfield</h1>
+                <p class="garden-tag">Creating possibilities <em>through technology.</em></p>
+            </header>
+
+            <nav class="flower-wrap" id="flower" aria-label="Portfolio pages">
+                <svg class="stem" viewBox="0 0 100 160" aria-hidden="true">
+                    <path d="M50 0 C46 60 56 110 50 160" fill="none" stroke="#6E9C6F" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M51 112 C30 96 12 102 4 116 C22 128 40 126 51 112Z" fill="#7BAE7F"/>
+                    <path d="M52 136 C70 120 88 126 96 138 C80 150 62 148 52 136Z" fill="#8DBE8F"/>
+                </svg>
+                <ul class="flower" role="list">
+                    <li class="petal" style="--i:0">
+                        <a href="#about" data-page="about"><span class="petal-label">About me</span></a>
+                    </li>
+                    <li class="petal" style="--i:1">
+                        <a href="#work" data-page="work"><span class="petal-label">My work</span></a>
+                    </li>
+                    <li class="petal" style="--i:2">
+                        <a href="#experience" data-page="experience"><span class="petal-label">Experience</span></a>
+                    </li>
+                    <li class="petal" style="--i:3">
+                        <a href="#leadership" data-page="leadership"><span class="petal-label">Leadership</span></a>
+                    </li>
+                    <li class="petal" style="--i:4">
+                        <a href="#skills" data-page="skills"><span class="petal-label">Skills</span></a>
+                    </li>
+                    <li class="petal" style="--i:5">
+                        <a href="#contact" data-page="contact"><span class="petal-label">Contact</span></a>
+                    </li>
+                </ul>
+                <div class="flower-center">
+                    <!-- AVATAR: an illustrated stand-in. To use a real photo instead,
+                         replace this <svg> with <img src="assets/photos/headshot.jpg" alt="..."> -->
+                    <svg class="avatar" viewBox="0 0 200 200" role="img" aria-labelledby="avatar-title">
+                            <title id="avatar-title">Illustrated avatar of Kayloni with curly hair and a rose tucked behind her ear</title>
+                            <defs><clipPath id="avatar-clip"><circle cx="100" cy="100" r="100"/></clipPath></defs>
+                            <g clip-path="url(#avatar-clip)">
+                                <rect width="200" height="200" fill="#FFF7F5"/>
+                                <!-- hair (back) -->
+                                <g fill="#2A1B17">
+                                    <circle cx="100" cy="82" r="58"/><circle cx="52" cy="100" r="26"/><circle cx="148" cy="100" r="26"/>
+                                    <circle cx="58" cy="135" r="22"/><circle cx="142" cy="135" r="22"/><circle cx="66" cy="52" r="24"/><circle cx="134" cy="52" r="24"/>
+                                </g>
+                                <!-- neck + top -->
+                                <rect x="86" y="138" width="28" height="30" rx="10" fill="#7A4A31"/>
+                                <path d="M40 210c4-34 30-50 60-50s56 16 60 50Z" fill="#713B4B"/>
+                                <path d="M84 160c4 9 28 9 32 0" fill="none" stroke="#F7E9E9" stroke-width="4" stroke-linecap="round"/>
+                                <!-- face -->
+                                <ellipse cx="100" cy="106" rx="39" ry="45" fill="#8D5A3E"/>
+                                <circle cx="62" cy="110" r="7" fill="#8D5A3E"/><circle cx="138" cy="110" r="7" fill="#8D5A3E"/>
+                                <circle cx="61" cy="121" r="3" fill="#E7B65C"/><circle cx="139" cy="121" r="3" fill="#E7B65C"/>
+                                <!-- hair (front curls) -->
+                                <g fill="#2A1B17">
+                                    <circle cx="74" cy="66" r="16"/><circle cx="96" cy="58" r="17"/><circle cx="120" cy="62" r="16"/><circle cx="136" cy="76" r="12"/><circle cx="64" cy="82" r="11"/>
+                                </g>
+                                <!-- brows -->
+                                <path d="M78 92q8-5 15 0M107 92q8-5 15 0" fill="none" stroke="#2A1B17" stroke-width="3" stroke-linecap="round"/>
+                                <!-- eyes (blink) -->
+                                <g class="avatar-eyes" fill="#2A1B17">
+                                    <ellipse cx="86" cy="106" rx="4.5" ry="6"/><ellipse cx="114" cy="106" rx="4.5" ry="6"/>
+                                    <circle cx="87.5" cy="104" r="1.6" fill="#fff"/><circle cx="115.5" cy="104" r="1.6" fill="#fff"/>
+                                </g>
+                                <!-- cheeks + smile -->
+                                <circle cx="76" cy="122" r="7" fill="#C96F7E" opacity=".45"/><circle cx="124" cy="122" r="7" fill="#C96F7E" opacity=".45"/>
+                                <path d="M88 128q12 11 24 0" fill="#fff" stroke="#5A2A33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                <!-- rose in hair -->
+                                <g transform="translate(140 60)">
+                                    <path d="M-4 10q-12 4-14-6q8-4 14 2Z" fill="#7BAE7F"/>
+                                    <circle r="12" fill="#B87987"/>
+                                    <path d="M0 0m-7 0a7 7 0 1 1 7 7a4 4 0 1 1-4-4a2 2 0 1 1 2 2" fill="none" stroke="#713B4B" stroke-width="2" stroke-linecap="round"/>
+                                </g>
+                            </g>
+                        </svg>
+                </div>
+                <p class="speech" aria-hidden="true">Hi, I'm Kayloni!<br><strong>Pick a petal</strong> 🌸</p>
+            </nav>
+
+            <p class="garden-hint">Each petal opens a page. Start with <a href="#about">About me</a> or jump to <a href="#work">my work</a>.</p>
+
+            <footer class="garden-foot">
+                <p>© <span id="year">2026</span> Kayloni Hartsfield · Designed &amp; developed with intention in Lubbock, TX.</p>
+            </footer>
+        </section>
+
+        <section id="about" class="page page-about" style="--i:0" aria-labelledby="about-headline">
+            <div class="page-bar">
+                <a href="#home" class="back-btn"><span aria-hidden="true">←</span> Back to the flower</a>
+                <nav aria-label="Other pages">
+                    <ul class="page-pills" role="list">
+                        <li><a href="#about" aria-current="page">About me</a></li>
+                        <li><a href="#work">My work</a></li>
+                        <li><a href="#experience">Experience</a></li>
+                        <li><a href="#leadership">Leadership</a></li>
+                        <li><a href="#skills">Skills</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="page-inner">
+            <div class="section">
+                <div class="about-top">
+                    <div class="about-intro">
+
+                <h2 class="about-headline" id="about-headline">
                     Creating possibilities
                     <em>through technology.</em>
-                </h1>
+                </h2>
 
-                <h2>Hi, I'm Kayloni Hartsfield.</h2>
+                <h3 class="about-hi">Hi, I'm Kayloni Hartsfield.</h3>
 
                 <p class="intro">
                     I'm an Honors Computer Science student at Texas Tech University who loves
@@ -70,7 +167,7 @@
                 </p>
 
                 <div class="button-row">
-                    <a href="#work" class="button">Explore my work <span aria-hidden="true">↓</span></a>
+                    <a href="#work" class="button">Explore my work <span aria-hidden="true">→</span></a>
                     <a href="assets/docs/Kayloni_Hartsfield_Resume.pdf" class="button button-outline" target="_blank" rel="noopener">
                         View résumé <span class="visually-hidden">(PDF, opens in a new tab)</span><span aria-hidden="true">↗</span>
                     </a>
@@ -81,25 +178,17 @@
                     <li><strong>3.8</strong> <span>GPA, Honors CS</span></li>
                     <li><strong>4+ yrs</strong> <span>of coding</span></li>
                 </ul>
-            </div>
-
-            <!--
-                PHOTO: put a headshot at assets/photos/headshot.jpg
-                (portrait orientation, about 800 x 1000 px). Until then the
-                "KH" monogram shows instead.
-            -->
-            <div class="portrait" data-initials="KH">
+                    </div>
+                    <div class="portrait" data-initials="KH">
                 <img src="assets/photos/headshot.jpg" alt="Kayloni Hartsfield smiling" width="800" height="1000" onerror="this.remove()">
                 <p class="portrait-badge"><span class="dot" aria-hidden="true"></span> Open to internships</p>
             </div>
-        </section>
+                </div>
 
-        <!-- ============ ABOUT ============ -->
-        <section id="about" class="section reveal" aria-labelledby="about-title">
             <div class="about-grid">
                 <div>
                     <p class="eyebrow">GET TO KNOW ME</p>
-                    <h2 id="about-title">A little about me.</h2>
+                    <h2 id="about-title" class="about-sub">A little about me.</h2>
 
                     <p>
                         I first fell in love with building for the web in middle school, making a site about
@@ -117,6 +206,10 @@
                         I'm looking for internships in <strong>software development</strong>,
                         <strong>project management</strong>, and <strong>UI/UX design</strong>, where
                         technical skill and people skills both matter.
+                    </p>
+                    <p>
+                        And yes, the flower is on purpose: roses are my favorite flower. To me they
+                        stand for life and care, which is how I try to show up for my teams.
                     </p>
 
                     <dl class="edu-card">
@@ -156,10 +249,28 @@
                     <p>Prototyping in Figma, designing calming and playful interfaces, and studying human performance in research.</p>
                 </li>
             </ul>
+            </div>
+            </div>
+            <p class="next-petal"><a href="#work">Next petal: <strong>My work</strong> <span aria-hidden="true">→</span></a></p>
         </section>
 
         <!-- ============ WORK / PROJECTS ============ -->
-        <section id="work" class="section section-tint reveal" aria-labelledby="work-title">
+        <section id="work" class="page page-work" style="--i:1" aria-labelledby="work-title">
+            <div class="page-bar">
+                <a href="#home" class="back-btn"><span aria-hidden="true">←</span> Back to the flower</a>
+                <nav aria-label="Other pages">
+                    <ul class="page-pills" role="list">
+                        <li><a href="#about">About me</a></li>
+                        <li><a href="#work" aria-current="page">My work</a></li>
+                        <li><a href="#experience">Experience</a></li>
+                        <li><a href="#leadership">Leadership</a></li>
+                        <li><a href="#skills">Skills</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="page-inner">
+            <div class="section">
             <p class="eyebrow">MY PORTFOLIO</p>
             <h2 id="work-title">Everything I've built.</h2>
             <p class="section-lead">
@@ -476,10 +587,28 @@
                 Want to see more? Explore all my repositories on
                 <a href="https://github.com/kayharts65?tab=repositories" target="_blank" rel="noopener">GitHub<span class="visually-hidden"> (opens in new tab)</span> ↗</a>
             </p>
+            </div>
+            </div>
+            <p class="next-petal"><a href="#experience">Next petal: <strong>Experience</strong> <span aria-hidden="true">→</span></a></p>
         </section>
 
         <!-- ============ EXPERIENCE ============ -->
-        <section id="experience" class="section reveal" aria-labelledby="experience-title">
+        <section id="experience" class="page page-experience" style="--i:2" aria-labelledby="experience-title">
+            <div class="page-bar">
+                <a href="#home" class="back-btn"><span aria-hidden="true">←</span> Back to the flower</a>
+                <nav aria-label="Other pages">
+                    <ul class="page-pills" role="list">
+                        <li><a href="#about">About me</a></li>
+                        <li><a href="#work">My work</a></li>
+                        <li><a href="#experience" aria-current="page">Experience</a></li>
+                        <li><a href="#leadership">Leadership</a></li>
+                        <li><a href="#skills">Skills</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="page-inner">
+            <div class="section">
             <p class="eyebrow">WHERE I'VE WORKED</p>
             <h2 id="experience-title">Experience.</h2>
 
@@ -526,10 +655,28 @@
                     </div>
                 </li>
             </ol>
+            </div>
+            </div>
+            <p class="next-petal"><a href="#leadership">Next petal: <strong>Leadership</strong> <span aria-hidden="true">→</span></a></p>
         </section>
 
         <!-- ============ LEADERSHIP ============ -->
-        <section id="leadership" class="section section-tint reveal" aria-labelledby="leadership-title">
+        <section id="leadership" class="page page-leadership" style="--i:3" aria-labelledby="leadership-title">
+            <div class="page-bar">
+                <a href="#home" class="back-btn"><span aria-hidden="true">←</span> Back to the flower</a>
+                <nav aria-label="Other pages">
+                    <ul class="page-pills" role="list">
+                        <li><a href="#about">About me</a></li>
+                        <li><a href="#work">My work</a></li>
+                        <li><a href="#experience">Experience</a></li>
+                        <li><a href="#leadership" aria-current="page">Leadership</a></li>
+                        <li><a href="#skills">Skills</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="page-inner">
+            <div class="section">
             <p class="eyebrow">BEYOND THE SCREEN</p>
             <h2 id="leadership-title">Leadership &amp; Involvement.</h2>
             <p class="section-lead">The communities that shape how I lead, plan, and collaborate.</p>
@@ -583,10 +730,28 @@
                 <li><span class="award-year">2022</span> Girls Who Code Summer Immersion Certificate of Completion</li>
                 <li><span class="award-year">2022–24</span> TSA Web Development Competitor, Regional &amp; State</li>
             </ul>
+            </div>
+            </div>
+            <p class="next-petal"><a href="#skills">Next petal: <strong>Skills</strong> <span aria-hidden="true">→</span></a></p>
         </section>
 
         <!-- ============ SKILLS ============ -->
-        <section id="skills" class="section reveal" aria-labelledby="skills-title">
+        <section id="skills" class="page page-skills" style="--i:4" aria-labelledby="skills-title">
+            <div class="page-bar">
+                <a href="#home" class="back-btn"><span aria-hidden="true">←</span> Back to the flower</a>
+                <nav aria-label="Other pages">
+                    <ul class="page-pills" role="list">
+                        <li><a href="#about">About me</a></li>
+                        <li><a href="#work">My work</a></li>
+                        <li><a href="#experience">Experience</a></li>
+                        <li><a href="#leadership">Leadership</a></li>
+                        <li><a href="#skills" aria-current="page">Skills</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="page-inner">
+            <div class="section">
             <p class="eyebrow">MY TOOLKIT</p>
             <h2 id="skills-title">Skills.</h2>
 
@@ -608,10 +773,28 @@
                     <ul class="chips"><li>Team Management</li><li>Event Planning</li><li>Communication</li><li>Collaboration</li><li>Problem-Solving</li><li>Adaptability</li></ul>
                 </div>
             </div>
+            </div>
+            </div>
+            <p class="next-petal"><a href="#contact">Next petal: <strong>Contact</strong> <span aria-hidden="true">→</span></a></p>
         </section>
 
         <!-- ============ CONTACT ============ -->
-        <section id="contact" class="contact reveal" aria-labelledby="contact-title">
+        <section id="contact" class="page page-contact" style="--i:5" aria-labelledby="contact-title">
+            <div class="page-bar">
+                <a href="#home" class="back-btn"><span aria-hidden="true">←</span> Back to the flower</a>
+                <nav aria-label="Other pages">
+                    <ul class="page-pills" role="list">
+                        <li><a href="#about">About me</a></li>
+                        <li><a href="#work">My work</a></li>
+                        <li><a href="#experience">Experience</a></li>
+                        <li><a href="#leadership">Leadership</a></li>
+                        <li><a href="#skills">Skills</a></li>
+                        <li><a href="#contact" aria-current="page">Contact</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="page-inner">
+            <div class="contact">
             <div class="contact-inner">
                 <p class="eyebrow">SAY HELLO</p>
                 <h2 id="contact-title">Let's create something meaningful.</h2>
@@ -664,14 +847,11 @@
                     <span class="copy-status" role="status" aria-live="polite"></span>
                 </div>
             </div>
+            </div>
+            </div>
+            <p class="next-petal"><a href="#about">Next petal: <strong>About me</strong> <span aria-hidden="true">→</span></a></p>
         </section>
-
     </main>
-
-    <footer>
-        <p>© <span id="year">2026</span> Kayloni Hartsfield · Designed &amp; developed with intention in Lubbock, TX.</p>
-        <p><a href="#top">Back to top <span aria-hidden="true">↑</span></a></p>
-    </footer>
 
     <script src="script.js"></script>
 

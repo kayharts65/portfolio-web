@@ -1,4 +1,25 @@
-# What changed: starter template → full portfolio
+# What changed
+
+## Update 2: Creative "flower" redesign
+
+The home screen is no longer a scrolling page. It's now an interactive **rose-toned flower**. (Roses are Kayloni's favorite flower; she wrote about them on her first website.)
+
+- **Avatar in the center:** an illustrated SVG of Kayloni, with curly hair and a rose tucked in her hair. It blinks every few seconds, and a speech bubble says "Hi, I'm Kayloni! Pick a petal 🌸".
+- **Six clickable petals:** About me, My work, Experience, Leadership, Skills, Contact. Petals bloom in one after another on load, the flower sways gently, and a petal lifts when you hover over it or focus it with the keyboard. Each label sits in a white pill that stays upright, for readability and contrast.
+- **Pages bloom out of the petal:** clicking a petal opens its page as a full-screen sheet with a circular reveal from the spot you clicked.
+- **Page navigation:** a sticky bar with **Back to the flower** plus quick links to the other pages (hidden on phones), and a **Next petal →** button at the bottom of every page.
+- **Shareable links:** `#work`, `#contact`, etc. open straight to that page, and the browser's back button works.
+- **About page:** now starts with the old hero (headline, intro, résumé button, quick stats, headshot frame) and adds a line about why the site is a rose.
+- Decorative falling petals in the background. A stem with leaves.
+- **Accessibility:**
+  - Petals are real links inside a labeled `<nav>`.
+  - Opening a page moves focus to its heading. Closing returns focus to that page's petal, and Escape closes.
+  - The flower is made `inert` while a page is open, so screen readers and the Tab key stay inside the page.
+  - Reduced-motion users get instant transitions, no sway, and no falling petals.
+  - Without JavaScript, the pages stack below the flower as normal sections.
+- Removed the old sticky top nav, hamburger menu, and scroll-reveal code, which the flower replaces.
+
+## Update 1: Starter template → full portfolio
 
 ## Summary
 

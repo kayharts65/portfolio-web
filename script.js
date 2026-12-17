@@ -1,83 +1,96 @@
 // =====================================================
 //  Kayloni Hartsfield: Portfolio scripts
-//  Everything here is an enhancement: the site still
-//  works and all content is readable without JavaScript.
+//  The home screen is a flower. Each petal links to a page
+//  (#about, #work, ...). This script opens that page as a
+//  full-screen sheet that blooms out of the clicked petal.
 // =====================================================
 
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const garden = document.getElementById("home");
+const pages = [...document.querySelectorAll(".page")];
+const pageIds = pages.map((page) => page.id);
 
-// ---------- 1. Reveal sections as they scroll into view ----------
-
-const revealElements = document.querySelectorAll(".reveal");
-
-if ("IntersectionObserver" in window && !prefersReducedMotion) {
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add("visible");
-                observer.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.08 });
-
-    revealElements.forEach((element) => observer.observe(element));
-} else {
-    revealElements.forEach((element) => element.classList.add("visible"));
-}
+let currentPage = null;
 
 
-// ---------- 2. Mobile navigation menu ----------
+// ---------- 1. Petal page router (works with URL hashes, so #work can be shared) ----------
 
-const navToggle = document.querySelector(".nav-toggle");
-const siteNav = document.getElementById("site-nav");
+// Remember where a click happened, so the page can "bloom" from that spot
+document.addEventListener("click", (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) return;
 
-function setMenu(open) {
-    navToggle.setAttribute("aria-expanded", String(open));
-    siteNav.classList.toggle("is-open", open);
-}
+    const target = link.getAttribute("href").slice(1);
+    if (!pageIds.includes(target)) return;
 
-navToggle.addEventListener("click", () => {
-    setMenu(navToggle.getAttribute("aria-expanded") !== "true");
+    const box = link.getBoundingClientRect();
+    const page = document.getElementById(target);
+    page.style.setProperty("--ox", `${box.left + box.width / 2}px`);
+    page.style.setProperty("--oy", `${box.top + box.height / 2}px`);
+
 });
 
-// Close the menu after choosing a link, or when Escape is pressed
-siteNav.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => setMenu(false));
-});
+function showPage(id) {
+    const next = pageIds.includes(id) ? document.getElementById(id) : null;
+    if (next === currentPage) return;
 
+    if (next) {
+        const previous = currentPage;
+        next.scrollTop = 0;
+        next.classList.add("is-open");
+        next.style.zIndex = "41"; // keep the new page on top while the old one closes
+        if (previous) {
+            previous.style.zIndex = "";
+            // Close the old page once the new one has covered it
+            setTimeout(() => {
+                if (previous !== currentPage) previous.classList.remove("is-open");
+            }, prefersReducedMotion ? 0 : 750);
+        }
+
+        document.body.classList.add("page-open");
+        garden.inert = true;
+        document.title = `${next.querySelector("h2").textContent.trim()} | Kayloni Hartsfield`;
+
+        // Move focus to the page's first heading for keyboard and screen-reader users
+        const heading = next.querySelector(".page-inner h2");
+        heading.setAttribute("tabindex", "-1");
+        heading.focus({ preventScroll: true });
+    } else if (currentPage) {
+        const closing = currentPage;
+        closing.classList.remove("is-open");
+        closing.style.zIndex = "";
+        document.body.classList.remove("page-open");
+        garden.inert = false;
+        document.title = "Kayloni Hartsfield | Software Development · Project Management · UI/UX";
+
+        // Return focus to the petal for the page that was open
+        const petal = document.querySelector(`.petal a[data-page="${closing.id}"]`);
+        if (petal) petal.focus({ preventScroll: true });
+    }
+
+    currentPage = next;
+}
+
+window.addEventListener("hashchange", () => showPage(location.hash.slice(1)));
+
+// Open the right page if someone lands on a shared link like .../#work
+if (pageIds.includes(location.hash.slice(1))) {
+    const id = location.hash.slice(1);
+    document.getElementById(id).style.setProperty("--ox", "50%");
+    document.getElementById(id).style.setProperty("--oy", "50%");
+    showPage(id);
+}
+
+// Escape closes the open page and goes back to the flower
 document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && siteNav.classList.contains("is-open")) {
-        setMenu(false);
-        navToggle.focus();
+    if (event.key === "Escape" && currentPage) {
+        location.hash = "home";
     }
 });
 
 
-// ---------- 3. Highlight the current section in the nav ----------
-
-const navLinks = [...siteNav.querySelectorAll('a[href^="#"]')];
-const trackedSections = navLinks
-    .map((link) => document.querySelector(link.getAttribute("href")))
-    .filter(Boolean);
-
-if ("IntersectionObserver" in window) {
-    const navObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            navLinks.forEach((link) => {
-                const isCurrent = link.getAttribute("href") === "#" + entry.target.id;
-                if (isCurrent) link.setAttribute("aria-current", "true");
-                else link.removeAttribute("aria-current");
-            });
-        });
-    }, { rootMargin: "-45% 0px -50% 0px" });
-
-    trackedSections.forEach((section) => navObserver.observe(section));
-}
-
-
-// ---------- 4. Project filters ----------
+// ---------- 2. Project filters (Work page) ----------
 
 const filterButtons = document.querySelectorAll(".filter");
 const projects = document.querySelectorAll(".project");
@@ -101,7 +114,7 @@ filterButtons.forEach((button) => {
             if (match) shown++;
         });
 
-        const label = filter === "all" ? "all" : button.textContent.trim();
+        const label = button.textContent.trim();
         filterStatus.textContent = filter === "all"
             ? `Showing all ${shown} projects`
             : `Showing ${shown} ${label} project${shown === 1 ? "" : "s"}`;
@@ -109,7 +122,7 @@ filterButtons.forEach((button) => {
 });
 
 
-// ---------- 5. Copy email button ----------
+// ---------- 3. Copy email button (Contact page) ----------
 
 const copyButton = document.querySelector(".copy-email");
 const copyStatus = document.querySelector(".copy-status");
@@ -129,6 +142,6 @@ if (copyButton && navigator.clipboard) {
 }
 
 
-// ---------- 6. Keep the footer year current ----------
+// ---------- 4. Keep the footer year current ----------
 
 document.getElementById("year").textContent = new Date().getFullYear();

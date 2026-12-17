@@ -34,7 +34,7 @@
 
 html {
     scroll-behavior: smooth;
-    scroll-padding-top: 90px; /* keeps headings clear of the sticky nav */
+    scroll-padding-top: 90px; /* keeps headings clear of the sticky page bar */
 }
 
 body {
@@ -96,121 +96,8 @@ a { color: var(--berry); text-underline-offset: 3px; }
     margin-bottom: 16px;
 }
 
-/* ---------- NAVIGATION ---------- */
+/* ---------- ABOUT INTRO (formerly hero) ---------- */
 
-.navbar {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px var(--pad-x);
-    background: rgba(247, 233, 233, .9);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(113, 59, 75, .08);
-}
-
-.logo {
-    font-family: 'Playfair Display', serif;
-    font-size: 2rem;
-    line-height: 1;
-    color: var(--berry);
-    text-decoration: none;
-    font-weight: 600;
-}
-.logo span { color: var(--dusty-rose); }
-
-nav {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-nav a {
-    color: var(--berry);
-    text-decoration: none;
-    font-size: 0.95rem;
-    font-weight: 500;
-    padding: 8px 14px;
-    border-radius: 999px;
-    transition: background .25s ease, color .25s ease;
-}
-
-nav a:hover,
-nav a[aria-current="true"] {
-    background: var(--rose);
-    color: var(--berry-dark);
-}
-
-nav a.nav-cta {
-    background: var(--berry);
-    color: #fff;
-    margin-left: 6px;
-}
-nav a.nav-cta:hover { background: var(--berry-dark); color: #fff; }
-
-.nav-toggle {
-    display: none;
-    background: none;
-    border: 0;
-    width: 44px; height: 44px; /* comfortable touch target */
-    cursor: pointer;
-    position: relative;
-}
-
-.nav-toggle-bar,
-.nav-toggle-bar::before,
-.nav-toggle-bar::after {
-    position: absolute;
-    left: 10px;
-    width: 24px; height: 2px;
-    background: var(--berry);
-    border-radius: 2px;
-    transition: transform .25s, opacity .25s;
-}
-.nav-toggle-bar { top: 21px; }
-.nav-toggle-bar::before, .nav-toggle-bar::after { content: ""; left: 0; }
-.nav-toggle-bar::before { top: -7px; }
-.nav-toggle-bar::after { top: 7px; }
-
-.nav-toggle[aria-expanded="true"] .nav-toggle-bar { background: transparent; }
-.nav-toggle[aria-expanded="true"] .nav-toggle-bar::before { transform: translateY(7px) rotate(45deg); }
-.nav-toggle[aria-expanded="true"] .nav-toggle-bar::after { transform: translateY(-7px) rotate(-45deg); }
-
-/* ---------- HERO ---------- */
-
-.hero {
-    min-height: calc(92vh - 70px);
-    background:
-        radial-gradient(circle at 85% 20%, rgba(232, 197, 204, .8), transparent 45%),
-        radial-gradient(circle at 10% 90%, rgba(232, 197, 204, .5), transparent 40%),
-        var(--blush);
-    padding: 80px var(--pad-x) 100px;
-    display: grid;
-    grid-template-columns: 1.35fr 1fr;
-    align-items: center;
-    gap: clamp(32px, 6vw, 90px);
-}
-
-.hero h1 {
-    font-size: clamp(2.7rem, 6.4vw, 5.2rem);
-    max-width: 850px;
-    line-height: 1.05;
-    letter-spacing: -0.5px;
-}
-.hero h1 em {
-    display: block;
-    color: var(--berry);
-    font-style: italic;
-}
-
-.hero h2 {
-    font-size: clamp(1.5rem, 2.6vw, 2rem);
-    color: var(--berry);
-    margin-top: 26px;
-}
 
 .intro {
     max-width: 540px;
@@ -805,37 +692,382 @@ nav a.nav-cta:hover { background: var(--berry-dark); color: #fff; }
 .contact-actions { justify-content: center; }
 .copy-status { flex-basis: 100%; min-height: 1.5em; font-weight: 600; color: var(--berry); }
 
-/* ---------- FOOTER ---------- */
+/* =====================================================
+   THE GARDEN: home screen with the petal menu
+   ===================================================== */
 
-footer {
-    padding: 34px var(--pad-x);
+.garden {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 2vh, 20px);
+    padding: 28px 20px 16px;
+    text-align: center;
+    background:
+        radial-gradient(circle at 50% 55%, rgba(255, 253, 252, .9), transparent 38%),
+        radial-gradient(circle at 12% 10%, rgba(232, 197, 204, .9), transparent 35%),
+        radial-gradient(circle at 90% 90%, rgba(232, 197, 204, .8), transparent 35%),
+        var(--blush);
+}
+
+.garden-head .eyebrow { margin-bottom: 8px; }
+.garden-head h1 {
+    font-size: clamp(2.3rem, 6vw, 4.2rem);
+    color: var(--ink);
+    letter-spacing: -.5px;
+}
+.garden-tag {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.05rem, 2.2vw, 1.4rem);
+    color: var(--muted);
+}
+.garden-tag em { color: var(--berry); }
+
+/* Size of the flower: fits both narrow phones and short laptop screens */
+.flower-wrap {
+    --size: min(86vw, 52vh, 500px);
+    --size: min(86vw, 52svh, 500px);
+    position: relative;
+    width: var(--size);
+    height: calc(var(--size) * 1.22);
+    margin-top: 4px;
+}
+
+.stem {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--size) / 2);
+    width: calc(var(--size) * .4);
+    height: calc(var(--size) * .68);
+    transform: translateX(-50%);
+    z-index: 0;
+}
+
+.flower {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: var(--size);
+    animation: sway 9s ease-in-out infinite;
+    z-index: 1;
+}
+
+@keyframes sway {
+    0%, 100% { transform: rotate(-2deg); }
+    50%      { transform: rotate(2deg); }
+}
+
+/* Each petal is a link, rotated around the flower's center */
+.petal {
+    --angle: calc(var(--i) * 60deg);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--size) * .33);
+    height: calc(var(--size) * .47);
+    margin-left: calc(var(--size) * -.165);
+    margin-top: calc(var(--size) * -.47);
+    transform-origin: 50% 100%;
+    transform: rotate(var(--angle));
+    animation: bloom .9s cubic-bezier(.2, .9, .3, 1.3) both;
+    animation-delay: calc(.15s + var(--i) * .09s);
+}
+
+@keyframes bloom {
+    from { transform: rotate(var(--angle)) scale(0); opacity: 0; }
+    to   { transform: rotate(var(--angle)) scale(1); opacity: 1; }
+}
+
+.petal a {
+    position: absolute;
+    inset: 0;
+    display: block;
+    border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+    background:
+        radial-gradient(ellipse at 50% 18%, rgba(255, 255, 255, .55), transparent 55%),
+        linear-gradient(to top, var(--petal-deep), var(--petal));
+    box-shadow:
+        inset 0 -10px 24px rgba(113, 59, 75, .18),
+        0 6px 18px -8px rgba(113, 59, 75, .45);
+    text-decoration: none;
+    transform-origin: 50% 100%;
+    transition: transform .35s cubic-bezier(.2, .9, .3, 1.4), filter .3s;
+}
+
+/* Rose shades, light to deep */
+.petal:nth-child(1) a { --petal: #F3D3D9; --petal-deep: #E2AEB9; }
+.petal:nth-child(2) a { --petal: #EFC4CD; --petal-deep: #D898A6; }
+.petal:nth-child(3) a { --petal: #E8B5C0; --petal-deep: #CC8596; }
+.petal:nth-child(4) a { --petal: #E2A8B5; --petal-deep: #C27688; }
+.petal:nth-child(5) a { --petal: #ECBEC8; --petal-deep: #D08C9C; }
+.petal:nth-child(6) a { --petal: #F0CAD2; --petal-deep: #DBA2AF; }
+
+.petal a:hover,
+.petal a:focus-visible {
+    transform: translateY(-7%) scale(1.07);
+    filter: saturate(1.15);
+}
+.petal a:focus-visible { outline: 3px solid var(--berry); outline-offset: 4px; }
+.petal a:active { transform: translateY(-4%) scale(1.02); }
+
+/* The label: a white pill kept upright whatever the petal's angle */
+.petal-label {
+    position: absolute;
+    left: 50%;
+    top: 30%;
+    transform: translate(-50%, -50%) rotate(calc(var(--angle) * -1));
+    white-space: nowrap;
+    background: rgba(255, 253, 252, .94);
+    color: var(--berry-dark);
+    font-weight: 700;
+    font-size: clamp(.78rem, 2.3vmin, 1rem);
+    padding: .35em .9em;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px -6px rgba(113, 59, 75, .5);
+    transition: background .25s, color .25s;
+}
+.petal a:hover .petal-label,
+.petal a:focus-visible .petal-label { background: var(--berry); color: #fff; }
+
+/* Center of the flower: the avatar */
+.flower-center {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--size) / 2);
+    width: calc(var(--size) * .36);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    padding: calc(var(--size) * .012);
+    background: conic-gradient(from 0deg, #E7B65C, #F3D08A, #E7B65C, #D9A24A, #E7B65C);
+    box-shadow: 0 10px 30px -10px rgba(113, 59, 75, .55);
+    z-index: 2;
+    animation: pop .7s .8s cubic-bezier(.2, .9, .3, 1.4) both;
+}
+.flower-center img,
+.avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+}
+
+@keyframes pop {
+    from { transform: translate(-50%, -50%) scale(0); }
+    to   { transform: translate(-50%, -50%) scale(1); }
+}
+
+.avatar-eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 5s infinite;
+}
+@keyframes blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    95%           { transform: scaleY(.1); }
+}
+
+/* Speech bubble from the avatar */
+.speech {
+    position: absolute;
+    right: calc(var(--size) * -.06);
+    top: calc(var(--size) * .02);
+    z-index: 3;
+    white-space: nowrap;
+    background: var(--white);
+    color: var(--ink);
+    font-size: clamp(.78rem, 2.2vmin, .95rem);
+    line-height: 1.35;
+    padding: 10px 14px;
+    border-radius: 16px 16px 16px 4px;
+    box-shadow: var(--shadow);
+    animation: pop-in .6s 1.4s cubic-bezier(.2, .9, .3, 1.4) both, float 4s 2s ease-in-out infinite;
+}
+.speech strong { color: var(--berry); }
+
+@keyframes pop-in {
+    from { opacity: 0; transform: scale(.6) translateY(10px); }
+    to   { opacity: 1; transform: none; }
+}
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+}
+
+.garden-hint {
+    position: relative;
+    z-index: 1;
+    max-width: 34em;
+    color: var(--muted);
+    font-size: .95rem;
+}
+.garden-hint a { font-weight: 600; }
+
+.garden-foot {
+    position: relative;
+    z-index: 1;
+    color: var(--muted);
+    font-size: .82rem;
+}
+
+/* Decorative falling petals */
+.falling-petals { position: absolute; inset: 0; pointer-events: none; }
+.falling-petals span {
+    position: absolute;
+    top: -40px;
+    left: var(--x);
+    width: calc(16px * var(--s));
+    height: calc(22px * var(--s));
+    border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+    background: linear-gradient(to top, #D898A6, #F3D3D9);
+    opacity: .6;
+    animation: fall var(--t) linear var(--d) infinite;
+}
+@keyframes fall {
+    0%   { transform: translate(0, 0) rotate(0); }
+    50%  { transform: translate(40px, 55vh) rotate(200deg); }
+    100% { transform: translate(-20px, 115vh) rotate(380deg); opacity: 0; }
+}
+
+/* =====================================================
+   PETAL PAGES
+   With JavaScript, each page opens as a full-screen sheet that
+   blooms out of the petal that was clicked. Without it,
+   the pages just stack below the flower.
+   ===================================================== */
+
+.page { background: var(--white); position: relative; }
+.page:nth-of-type(even) { background: var(--blush); }
+
+.js .page {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    visibility: hidden;
+    clip-path: circle(0 at var(--ox, 50%) var(--oy, 50%));
+    transition: clip-path .75s cubic-bezier(.6, 0, .2, 1), visibility 0s linear .75s;
+}
+.js .page.is-open {
+    visibility: visible;
+    clip-path: circle(150vmax at var(--ox, 50%) var(--oy, 50%));
+    transition: clip-path .75s cubic-bezier(.6, 0, .2, 1), visibility 0s;
+}
+.js body.page-open { overflow: hidden; }
+
+.page-bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px 20px;
+    padding: 14px var(--pad-x);
+    background: rgba(255, 253, 252, .9);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--rose);
+}
+.page:nth-of-type(even) .page-bar { background: rgba(247, 233, 233, .92); }
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: var(--berry);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background .2s, transform .2s;
+}
+.back-btn:hover { background: var(--berry-dark); transform: translateX(-3px); }
+
+.page-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.page-pills a {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    color: var(--berry);
     font-size: .9rem;
-    color: var(--muted);
-    border-top: 1px solid var(--rose);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background .2s;
 }
-footer a { font-weight: 600; }
+.page-pills a:hover { background: var(--rose); }
+.page-pills a[aria-current="page"] { background: var(--rose); color: var(--berry-dark); }
 
-/* ---------- SCROLL ANIMATIONS ---------- */
-/* Only hide content when JS is running (html.js), so it can't get stuck invisible */
-
-.js .reveal {
-    opacity: 0;
-    transform: translateY(25px);
-    transition: opacity .7s ease, transform .7s ease;
+.page-inner { animation: none; }
+.js .page.is-open .page-inner { animation: rise .7s .25s ease both; }
+@keyframes rise {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: none; }
 }
-.js .reveal.visible {
-    opacity: 1;
-    transform: translateY(0);
+
+.page .contact { background: transparent; }
+
+.next-petal {
+    text-align: center;
+    padding: 0 var(--pad-x) 70px;
+}
+.next-petal a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 26px;
+    border-radius: 999px;
+    border: 2px solid var(--berry);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background .2s, color .2s;
+}
+.next-petal a:hover { background: var(--berry); color: #fff; }
+
+/* About page intro (headline, stats, portrait) */
+.about-top {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    align-items: center;
+    gap: clamp(32px, 6vw, 90px);
+    margin-bottom: clamp(60px, 8vw, 100px);
+}
+.about-headline {
+    font-size: clamp(2.4rem, 5.6vw, 4.4rem);
+    line-height: 1.05;
+}
+.about-headline em { display: block; color: var(--berry); }
+.about-hi {
+    font-family: 'Playfair Display', serif;
+    font-weight: 500;
+    font-size: clamp(1.4rem, 2.4vw, 1.8rem);
+    color: var(--berry);
+    margin-top: 20px;
+}
+.section h2.about-sub { font-size: clamp(1.9rem, 4vw, 2.8rem); }
+
+@media (max-width: 980px) {
+    .about-top { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+    .speech { right: 0; top: calc(var(--size) * -.06); }
+    .page-pills { display: none; }   /* the back button and "Next petal" handle navigation on phones */
+    .page-bar { padding-block: 10px; }
 }
 
 /* ---------- RESPONSIVE ---------- */
 
 @media (max-width: 980px) {
-    .hero { grid-template-columns: 1fr; padding-top: 56px; }
     .portrait { max-width: 340px; grid-row: 1; justify-self: start; }
     .about-grid { grid-template-columns: 1fr; }
     .about-photo { max-width: 380px; }
@@ -844,28 +1076,6 @@ footer a { font-weight: 600; }
 }
 
 @media (max-width: 820px) {
-    .nav-toggle { display: block; }
-
-    nav {
-        display: none;
-        position: absolute;
-        top: 100%; left: 0; right: 0;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 4px;
-        padding: 12px var(--pad-x) 20px;
-        background: var(--blush);
-        border-bottom: 1px solid var(--rose);
-        box-shadow: 0 12px 24px -12px rgba(48, 39, 43, .25);
-    }
-    nav.is-open { display: flex; }
-    nav a { padding: 12px 16px; font-size: 1.05rem; }
-    nav a.nav-cta { margin: 6px 0 0; text-align: center; }
-
-    /* No-JS fallback: keep links visible if the toggle can't work */
-    html:not(.js) nav { display: flex; position: static; box-shadow: none; padding: 0; flex-direction: row; flex-wrap: wrap; }
-    html:not(.js) .nav-toggle { display: none; }
-
     .timeline::before { left: 7px; }
     .timeline-item { grid-template-columns: 1fr; gap: 8px; padding-left: 34px; }
     .timeline-item::before { left: 0; top: 4px; }
@@ -880,21 +1090,20 @@ footer a { font-weight: 600; }
     .portrait::before { font-size: 4rem; }
     .portrait-badge { left: 12px; bottom: 16px; font-size: .8rem; padding: 8px 14px; }
     .button-row .button { width: 100%; justify-content: center; }
-    footer { flex-direction: column; text-align: center; }
+    .garden-foot { font-size: .8rem; }
 }
 
 /* ---------- ACCESSIBILITY: reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
+    .falling-petals { display: none; }
+    .flower, .speech { animation: none !important; }
+    .js .page, .js .page.is-open { transition: none !important; }
 
     *, *::before, *::after {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
     }
 
-    .js .reveal {
-        opacity: 1;
-        transform: none;
-    }
 }
