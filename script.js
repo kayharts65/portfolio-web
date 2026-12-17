@@ -1,96 +1,335 @@
 // =====================================================
 //  Kayloni Hartsfield: Portfolio scripts
-//  The home screen is a flower. Each petal links to a page
-//  (#about, #work, ...). This script opens that page as a
-//  full-screen sheet that blooms out of the clicked petal.
+//
+//  1. The garden: scroll in, wake the wilted rose with your cursor,
+//     click it to bloom.
+//  2. Fairy cursor: a soft light with a sparkle trail.
+//  3. Petal windows: each petal opens a desktop-style window.
+//     Arrows move between pages; Esc, the red dot, or scrolling
+//     up past the top returns to the rose.
+//  4. Project filters, copy-email button, footer year.
+//
+//  Everything here is an enhancement. With JavaScript off, the
+//  pages simply stack below the scene.
 // =====================================================
 
-const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const finePointer = window.matchMedia("(pointer: fine)").matches;
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
-const garden = document.getElementById("home");
+const stage = document.getElementById("home");
+const roseHead = stage.querySelector(".rose-head");
+const roseHit = document.getElementById("rose-hit");
+const petalMenu = document.getElementById("petal-menu");
+const hint = document.getElementById("hint");
+const glow = document.querySelector(".cursor-glow");
+
 const pages = [...document.querySelectorAll(".page")];
 const pageIds = pages.map((page) => page.id);
+const pageNames = { about: "About me", work: "My work", experience: "Experience", leadership: "Leadership", skills: "Skills", contact: "Contact" };
 
-let currentPage = null;
+let current = null;      // the page window that is open
+let origin = null;       // where the next window should grow from (a petal)
+let bloomed = false;
 
 
-// ---------- 1. Petal page router (works with URL hashes, so #work can be shared) ----------
+// ---------- 1. The garden: zoom, vitality, bloom ----------
+//  z : how far you've stepped into the garden (0 far away, 1 up close)
+//  v : how alive the rose is (0 wilted, 1 in full bloom)
+// Scrolling and moving the cursor over the rose raise v a little;
+// clicking the rose blooms it all the way.
 
-// Remember where a click happened, so the page can "bloom" from that spot
-document.addEventListener("click", (event) => {
-    const link = event.target.closest('a[href^="#"]');
-    if (!link) return;
+let z = 0, zTarget = 0;
+let v = 0.08;
+let energy = 0;          // builds up as the cursor moves over the rose
+let frame = 0;
 
-    const target = link.getAttribute("href").slice(1);
-    if (!pageIds.includes(target)) return;
-
-    const box = link.getBoundingClientRect();
-    const page = document.getElementById(target);
-    page.style.setProperty("--ox", `${box.left + box.width / 2}px`);
-    page.style.setProperty("--oy", `${box.top + box.height / 2}px`);
-
-});
-
-function showPage(id) {
-    const next = pageIds.includes(id) ? document.getElementById(id) : null;
-    if (next === currentPage) return;
-
-    if (next) {
-        const previous = currentPage;
-        next.scrollTop = 0;
-        next.classList.add("is-open");
-        next.style.zIndex = "41"; // keep the new page on top while the old one closes
-        if (previous) {
-            previous.style.zIndex = "";
-            // Close the old page once the new one has covered it
-            setTimeout(() => {
-                if (previous !== currentPage) previous.classList.remove("is-open");
-            }, prefersReducedMotion ? 0 : 750);
-        }
-
-        document.body.classList.add("page-open");
-        garden.inert = true;
-        document.title = `${next.querySelector("h2").textContent.trim()} | Kayloni Hartsfield`;
-
-        // Move focus to the page's first heading for keyboard and screen-reader users
-        const heading = next.querySelector(".page-inner h2");
-        heading.setAttribute("tabindex", "-1");
-        heading.focus({ preventScroll: true });
-    } else if (currentPage) {
-        const closing = currentPage;
-        closing.classList.remove("is-open");
-        closing.style.zIndex = "";
-        document.body.classList.remove("page-open");
-        garden.inert = false;
-        document.title = "Kayloni Hartsfield | Software Development · Project Management · UI/UX";
-
-        // Return focus to the petal for the page that was open
-        const petal = document.querySelector(`.petal a[data-page="${closing.id}"]`);
-        if (petal) petal.focus({ preventScroll: true });
-    }
-
-    currentPage = next;
+function vitalityTarget() {
+    if (bloomed) return 1;
+    return Math.min(0.72, 0.1 + 0.42 * z + 0.3 * energy);
 }
 
-window.addEventListener("hashchange", () => showPage(location.hash.slice(1)));
+function tick() {
+    frame = 0;
+    const target = vitalityTarget();
+    z += (zTarget - z) * (reduceMotion ? 1 : 0.09);
+    v += (target - v) * (reduceMotion ? 1 : bloomed ? 0.035 : 0.07);
+    if (Math.abs(zTarget - z) < 0.0008) z = zTarget;
+    if (Math.abs(target - v) < 0.0008) v = target;
 
-// Open the right page if someone lands on a shared link like .../#work
-if (pageIds.includes(location.hash.slice(1))) {
-    const id = location.hash.slice(1);
-    document.getElementById(id).style.setProperty("--ox", "50%");
-    document.getElementById(id).style.setProperty("--oy", "50%");
+    stage.style.setProperty("--z", z.toFixed(4));
+    stage.style.setProperty("--v", v.toFixed(4));
+    updateHint();
+
+    if (z !== zTarget || v !== target) frame = requestAnimationFrame(tick);
+}
+const wake = () => { if (!frame) frame = requestAnimationFrame(tick); };
+
+let hintText = "";
+function updateHint() {
+    let text;
+    if (bloomed) text = "Choose a petal";
+    else if (zTarget < 0.12) text = finePointer ? "Scroll to step into the garden" : "Swipe up to step into the garden";
+    else if (v < 0.5) text = finePointer ? "Move your light over the rose to wake it" : "Drag a finger over the rose to wake it";
+    else text = finePointer ? "Now click the rose" : "Now tap the rose";
+    if (text !== hintText) { hint.textContent = text; hintText = text; }
+}
+
+function bloom(instant = false) {
+    if (bloomed) return;
+    bloomed = true;
+    zTarget = 1;
+    stage.dataset.state = "bloomed";
+    petalMenu.inert = false;
+    roseHit.hidden = true;
+    if (instant || reduceMotion) { z = 1; v = 1; }
+    else burstFromRose();
+    wake();
+}
+
+roseHit.addEventListener("click", () => bloom());
+
+// Scroll / swipe / keys step into the garden (only while no window is open)
+stage.addEventListener("wheel", (event) => {
+    if (current) return;
+    event.preventDefault();
+    const dy = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+    zTarget = clamp(zTarget + dy * 0.0011, 0, 1);
+    wake();
+}, { passive: false });
+
+let touchY = null;
+stage.addEventListener("touchstart", (event) => { touchY = event.touches[0].clientY; }, { passive: true });
+stage.addEventListener("touchmove", (event) => {
+    if (current || touchY === null) return;
+    const touch = event.touches[0];
+    zTarget = clamp(zTarget + (touchY - touch.clientY) * 0.004, 0, 1);
+    touchY = touch.clientY;
+    addEnergy(touch.clientX, touch.clientY, 14);
+    event.preventDefault();
+    wake();
+}, { passive: false });
+
+// Moving the light over the rose slowly brings it back to life
+function addEnergy(x, y, moved) {
+    if (bloomed) return;
+    const box = roseHead.getBoundingClientRect();
+    const radius = box.width / 2 || 1;
+    const distance = Math.hypot(x - (box.left + box.width / 2), y - (box.top + box.height / 2)) / radius;
+    if (distance < 1.3) {
+        energy = Math.min(1, energy + moved * 0.0016 * (1.35 - distance));
+        wake();
+    }
+}
+
+
+// ---------- 2. Fairy cursor and pixie dust ----------
+
+const MAX_DUST = 70;
+function sprinkle(x, y, { spread = 40, fall = 50, size = 8, star = false } = {}) {
+    if (reduceMotion || document.querySelectorAll(".dust").length > MAX_DUST) return;
+    const dot = document.createElement("span");
+    dot.className = star ? "dust star" : "dust";
+    dot.setAttribute("aria-hidden", "true");
+    dot.style.left = `${x}px`;
+    dot.style.top = `${y}px`;
+    dot.style.setProperty("--s", `${size * (0.5 + Math.random())}px`);
+    dot.style.setProperty("--dx", `${(Math.random() - 0.5) * spread}px`);
+    dot.style.setProperty("--dy", `${fall * (0.4 + Math.random())}px`);
+    dot.style.setProperty("--t", `${0.7 + Math.random() * 0.7}s`);
+    document.body.appendChild(dot);
+    dot.addEventListener("animationend", () => dot.remove());
+}
+
+function burstFromRose() {
+    const box = roseHead.getBoundingClientRect();
+    const cx = box.left + box.width / 2;
+    const cy = box.top + box.height / 2;
+    for (let i = 0; i < 46; i++) {
+        sprinkle(cx, cy, { spread: 520, fall: (Math.random() - 0.5) * 480, size: 12, star: i % 3 === 0 });
+    }
+}
+
+let lastTrail = 0;
+document.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse") return;
+
+    if (finePointer) {
+        glow.classList.add("on");
+        glow.style.transform = `translate(${event.clientX}px, ${event.clientY}px)`;
+        glow.classList.toggle("is-hot", Boolean(event.target.closest && event.target.closest("a, button, input")));
+    }
+
+    const now = performance.now();
+    if (now - lastTrail > 32) {
+        lastTrail = now;
+        sprinkle(event.clientX, event.clientY, { star: Math.random() < 0.3 });
+    }
+
+    if (!current) addEnergy(event.clientX, event.clientY, Math.hypot(event.movementX, event.movementY));
+});
+document.addEventListener("pointerleave", () => glow.classList.remove("on"));
+
+
+// ---------- 3. Petal windows ----------
+
+// Remember which petal was clicked, so its window can grow out of it
+document.addEventListener("click", (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || !pageIds.includes(link.getAttribute("href").slice(1))) return;
+    if (current) { origin = null; return; }
+    const spot = (link.querySelector(".hit") || link).getBoundingClientRect();
+    origin = { x: spot.left + spot.width / 2, y: spot.top + spot.height / 2 };
+});
+
+function petalCenter(id) {
+    const hit = document.querySelector(`.petal-menu[data-page="${id}"] .hit`);
+    if (!hit) return null;
+    const box = hit.getBoundingClientRect();
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+}
+
+function setOrigin(page, point) {
+    const x = point ? point.x - page.offsetLeft : page.offsetWidth / 2;
+    const y = point ? point.y - page.offsetTop : page.offsetHeight / 2;
+    page.style.setProperty("--ox", `${x}px`);
+    page.style.setProperty("--oy", `${y}px`);
+}
+
+const arrowPrev = document.querySelector(".win-prev");
+const arrowNext = document.querySelector(".win-next");
+
+function updateArrows(id) {
+    const i = pageIds.indexOf(id);
+    const prev = pageIds[(i - 1 + pageIds.length) % pageIds.length];
+    const next = pageIds[(i + 1) % pageIds.length];
+    arrowPrev.dataset.target = prev;
+    arrowNext.dataset.target = next;
+    arrowPrev.dataset.label = pageNames[prev];
+    arrowNext.dataset.label = pageNames[next];
+    arrowPrev.setAttribute("aria-label", `Previous page: ${pageNames[prev]}`);
+    arrowNext.setAttribute("aria-label", `Next page: ${pageNames[next]}`);
+    arrowPrev.hidden = arrowNext.hidden = false;
+}
+
+function showPage(id, { instant = false } = {}) {
+    const next = pageIds.includes(id) ? document.getElementById(id) : null;
+    if (next === current) return;
+
+    if (next) {
+        if (!bloomed) bloom(instant);   // the quick links and shared links bloom the rose first
+        const previous = current;
+
+        if (previous) {                  // arrow or link from another window: cross-fade
+            previous.classList.add("is-swap");
+            previous.classList.remove("is-open");
+            previous.style.zIndex = "";
+            setTimeout(() => previous.classList.remove("is-swap"), 450);
+            setOrigin(next, null);
+        } else {
+            setOrigin(next, origin);
+        }
+        origin = null;
+
+        next.querySelector(".page-scroll").scrollTop = 0;
+        next.style.zIndex = "41";
+        next.classList.add("is-open");
+        document.body.classList.add("page-open");
+        stage.inert = true;
+        updateArrows(id);
+        document.title = `${pageNames[id]} | Kayloni Hartsfield`;
+
+        const heading = next.querySelector(".page-inner h2");
+        if (heading) {
+            heading.setAttribute("tabindex", "-1");
+            heading.focus({ preventScroll: true });
+        }
+        current = next;
+    } else {
+        closePage();
+    }
+}
+
+function closePage() {
+    if (!current) return;
+    const closing = current;
+    setOrigin(closing, petalCenter(closing.id));   // shrink back into its petal
+    closing.classList.remove("is-open");
+    closing.style.zIndex = "";
+    document.body.classList.remove("page-open");
+    arrowPrev.hidden = arrowNext.hidden = true;
+    stage.inert = false;
+    document.title = "Kayloni Hartsfield | Software Development · Project Management · UI/UX";
+    current = null;
+
+    const petal = document.querySelector(`.petal-menu[data-page="${closing.id}"]`);
+    if (petal) petal.focus({ preventScroll: true });
+}
+
+// Close without leaving an extra history entry
+function returnToRose() {
+    if (!current) return;
+    history.replaceState(null, "", location.pathname + location.search);
+    closePage();
+}
+
+function go(delta) {
+    if (!current) return;
+    const i = pageIds.indexOf(current.id);
+    const id = pageIds[(i + delta + pageIds.length) % pageIds.length];
+    history.replaceState(null, "", `#${id}`);
     showPage(id);
 }
 
-// Escape closes the open page and goes back to the flower
+arrowPrev.addEventListener("click", () => go(-1));
+arrowNext.addEventListener("click", () => go(1));
+document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", returnToRose));
+window.addEventListener("hashchange", () => showPage(location.hash.slice(1)));
+
 document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && currentPage) {
-        location.hash = "home";
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName);
+    if (current) {
+        if (event.key === "Escape") returnToRose();
+        else if (!typing && event.key === "ArrowRight") go(1);
+        else if (!typing && event.key === "ArrowLeft") go(-1);
+        return;
+    }
+    // Keyboard version of scrolling into the garden
+    if (event.target === document.body || stage.contains(event.target)) {
+        const step = { ArrowDown: 0.25, PageDown: 0.5, ArrowUp: -0.25, PageUp: -0.5 }[event.key];
+        if (step && !bloomed) { event.preventDefault(); zTarget = clamp(zTarget + step, 0, 1); wake(); }
     }
 });
 
+// Scrolling past the top of a window (or pulling down on a phone) returns to the rose
+pages.forEach((page) => {
+    const scroller = page.querySelector(".page-scroll");
+    let pull = 0, pullTimer = 0, startY = null;
 
-// ---------- 2. Project filters (Work page) ----------
+    scroller.addEventListener("wheel", (event) => {
+        if (scroller.scrollTop <= 0 && event.deltaY < 0) {
+            pull += -event.deltaY;
+            clearTimeout(pullTimer);
+            pullTimer = setTimeout(() => { pull = 0; }, 500);
+            if (pull > 260) { pull = 0; returnToRose(); }
+        } else {
+            pull = 0;
+        }
+    }, { passive: true });
+
+    scroller.addEventListener("touchstart", (event) => { startY = scroller.scrollTop <= 0 ? event.touches[0].clientY : null; }, { passive: true });
+    scroller.addEventListener("touchmove", (event) => {
+        if (startY !== null && event.touches[0].clientY - startY > 130) { startY = null; returnToRose(); }
+    }, { passive: true });
+});
+
+// Landing on a shared link like .../#work goes straight to that window
+if (pageIds.includes(location.hash.slice(1))) {
+    showPage(location.hash.slice(1), { instant: true });
+}
+
+
+// ---------- 4. Project filters (Work page) ----------
 
 const filterButtons = document.querySelectorAll(".filter");
 const projects = document.querySelectorAll(".project");
@@ -122,7 +361,7 @@ filterButtons.forEach((button) => {
 });
 
 
-// ---------- 3. Copy email button (Contact page) ----------
+// ---------- 5. Copy email button (Contact page) ----------
 
 const copyButton = document.querySelector(".copy-email");
 const copyStatus = document.querySelector(".copy-status");
@@ -142,297 +381,9 @@ if (copyButton && navigator.clipboard) {
 }
 
 
-// ---------- 4. Keep the footer year current ----------
+// ---------- 6. Footer year ----------
 
-document.getElementById("year").textContent = new Date().getFullYear();
+const year = document.getElementById("year");
+if (year) year.textContent = new Date().getFullYear();
 
-
-// ---------- 5. Pixie dust (decorative; skipped for reduced motion) ----------
-
-if (!prefersReducedMotion) {
-    const MAX_DUST = 60;
-    let lastDust = 0;
-
-    function sprinkle(x, y, { spread = 40, fall = 50, size = 8, star = false } = {}) {
-        if (document.querySelectorAll(".dust").length > MAX_DUST) return;
-        const dot = document.createElement("span");
-        dot.className = star ? "dust star" : "dust";
-        dot.setAttribute("aria-hidden", "true");
-        dot.style.left = `${x}px`;
-        dot.style.top = `${y}px`;
-        dot.style.setProperty("--s", `${size * (0.5 + Math.random())}px`);
-        dot.style.setProperty("--dx", `${(Math.random() - 0.5) * spread}px`);
-        dot.style.setProperty("--dy", `${fall * (0.4 + Math.random())}px`);
-        dot.style.setProperty("--t", `${0.7 + Math.random() * 0.6}s`);
-        document.body.appendChild(dot);
-        dot.addEventListener("animationend", () => dot.remove());
-    }
-
-    // Sparkle trail behind the mouse on the home screen
-    garden.addEventListener("pointermove", (event) => {
-        if (event.pointerType !== "mouse") return;
-        const now = performance.now();
-        if (now - lastDust < 35) return;
-        lastDust = now;
-        sprinkle(event.clientX, event.clientY, { star: Math.random() < 0.3 });
-    });
-
-    // A burst of magic when a petal is chosen
-    document.querySelectorAll(".petal a").forEach((petal) => {
-        petal.addEventListener("click", () => {
-            const box = petal.getBoundingClientRect();
-            const cx = box.left + box.width / 2;
-            const cy = box.top + box.height / 2;
-            for (let i = 0; i < 18; i++) {
-                sprinkle(cx, cy, { spread: 220, fall: (Math.random() - 0.5) * 220, size: 10, star: i % 3 === 0 });
-            }
-        });
-    });
-} else {
-    // Hold the wing flutter still
-    document.querySelector(".wings")?.pauseAnimations();
-}
-
-
-// ---------- 6. Lo-fi player ----------
-// All music is generated live with the Web Audio API: soft jazzy chords,
-// a gentle melody with echo, a quiet beat, and vinyl crackle. No audio files,
-// nothing to license, and it only starts when the visitor presses play.
-
-const TRACKS = [
-    {   // Fmaj7 – Em7 – Dm7 – Cmaj7
-        name: "Petals & Pixels",
-        bpm: 72,
-        chords: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]],
-    },
-    {   // Am7 – Dm9 – G7 – Cmaj7
-        name: "Late Night Commit",
-        bpm: 68,
-        chords: [[45, 57, 60, 64, 67], [50, 57, 60, 64, 65], [43, 55, 59, 62, 65], [48, 55, 59, 64]],
-    },
-    {   // Ebmaj7 – Cm7 – Abmaj7 – Bb6
-        name: "Wisteria Rain",
-        bpm: 64,
-        chords: [[51, 55, 58, 62], [48, 51, 55, 58], [44, 56, 60, 63, 67], [46, 53, 55, 58, 62]],
-    },
-];
-
-const midiToHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-
-class LofiRadio {
-    constructor() {
-        this.ctx = null;
-        this.trackIndex = 0;
-        this.beat = 0;
-        this.nextBeatTime = 0;
-        this.timer = null;
-        this.volume = 0.55;
-    }
-
-    // Build the audio graph the first time play is pressed (browsers require a click first)
-    init() {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        this.ctx = new AudioCtx();
-        const ctx = this.ctx;
-
-        this.master = ctx.createGain();
-        this.master.gain.value = this.volume * 0.6;
-
-        // Warm, "tape-y" tone: cut the highs, gently compress
-        this.tone = ctx.createBiquadFilter();
-        this.tone.type = "lowpass";
-        this.tone.frequency.value = 2200;
-        this.comp = ctx.createDynamicsCompressor();
-        this.tone.connect(this.comp).connect(this.master).connect(ctx.destination);
-
-        // Echo for the melody
-        this.delay = ctx.createDelay(1);
-        this.delay.delayTime.value = 0.42;
-        const feedback = ctx.createGain();
-        feedback.gain.value = 0.32;
-        this.delay.connect(feedback).connect(this.delay);
-        this.delay.connect(this.tone);
-
-        this.noise = this.makeNoiseBuffer();
-        this.startCrackle();
-    }
-
-    makeNoiseBuffer() {
-        const len = this.ctx.sampleRate * 2;
-        const buffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-        return buffer;
-    }
-
-    // Vinyl crackle: quiet hiss plus random little pops
-    startCrackle() {
-        const ctx = this.ctx;
-        const hiss = ctx.createBufferSource();
-        hiss.buffer = this.noise;
-        hiss.loop = true;
-        const hissFilter = ctx.createBiquadFilter();
-        hissFilter.type = "bandpass";
-        hissFilter.frequency.value = 3000;
-        const hissGain = ctx.createGain();
-        hissGain.gain.value = 0.012;
-        hiss.connect(hissFilter).connect(hissGain).connect(this.master);
-        hiss.start();
-
-        const len = ctx.sampleRate * 3;
-        const popBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
-        const pops = popBuffer.getChannelData(0);
-        for (let i = 0; i < len; i++) pops[i] = Math.random() < 0.0004 ? (Math.random() * 2 - 1) * 0.6 : 0;
-        const popSource = ctx.createBufferSource();
-        popSource.buffer = popBuffer;
-        popSource.loop = true;
-        const popGain = ctx.createGain();
-        popGain.gain.value = 0.18;
-        popSource.connect(popGain).connect(this.master);
-        popSource.start();
-    }
-
-    pad(notes, time, length) {
-        const ctx = this.ctx;
-        notes.forEach((note, i) => {
-            ["triangle", "sine"].forEach((type, j) => {
-                const osc = ctx.createOscillator();
-                osc.type = type;
-                osc.frequency.value = midiToHz(note);
-                osc.detune.value = j ? 6 : -6;
-                const g = ctx.createGain();
-                const peak = (i === 0 ? 0.07 : 0.045) / (j + 1);
-                g.gain.setValueAtTime(0, time);
-                g.gain.linearRampToValueAtTime(peak, time + 0.08);
-                g.gain.exponentialRampToValueAtTime(peak * 0.5, time + length * 0.6);
-                g.gain.exponentialRampToValueAtTime(0.0001, time + length);
-                osc.connect(g).connect(this.tone);
-                osc.start(time);
-                osc.stop(time + length + 0.05);
-            });
-        });
-    }
-
-    pluck(note, time) {
-        const ctx = this.ctx;
-        const osc = ctx.createOscillator();
-        osc.type = "sine";
-        osc.frequency.value = midiToHz(note);
-        const g = ctx.createGain();
-        g.gain.setValueAtTime(0.0001, time);
-        g.gain.exponentialRampToValueAtTime(0.09, time + 0.01);
-        g.gain.exponentialRampToValueAtTime(0.0001, time + 0.9);
-        osc.connect(g);
-        g.connect(this.tone);
-        g.connect(this.delay);
-        osc.start(time);
-        osc.stop(time + 1);
-    }
-
-    kick(time) {
-        const ctx = this.ctx;
-        const osc = ctx.createOscillator();
-        osc.frequency.setValueAtTime(110, time);
-        osc.frequency.exponentialRampToValueAtTime(42, time + 0.18);
-        const g = ctx.createGain();
-        g.gain.setValueAtTime(0.32, time);
-        g.gain.exponentialRampToValueAtTime(0.0001, time + 0.3);
-        osc.connect(g).connect(this.tone);
-        osc.start(time);
-        osc.stop(time + 0.32);
-    }
-
-    hat(time, level = 0.05) {
-        const ctx = this.ctx;
-        const src = ctx.createBufferSource();
-        src.buffer = this.noise;
-        const hp = ctx.createBiquadFilter();
-        hp.type = "highpass";
-        hp.frequency.value = 7000;
-        const g = ctx.createGain();
-        g.gain.setValueAtTime(level, time);
-        g.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);
-        src.connect(hp).connect(g).connect(this.master);
-        src.start(time, Math.random());
-        src.stop(time + 0.06);
-    }
-
-    // Schedule a little ahead of time so playback stays smooth
-    schedule() {
-        const track = TRACKS[this.trackIndex];
-        const beatLen = 60 / track.bpm;
-
-        while (this.nextBeatTime < this.ctx.currentTime + 0.2) {
-            const t = this.nextBeatTime;
-            const beatInBar = this.beat % 4;
-            const bar = Math.floor(this.beat / 4) % track.chords.length;
-            const chord = track.chords[bar];
-
-            if (beatInBar === 0) this.pad(chord, t, beatLen * 4);
-            if (beatInBar === 0 || beatInBar === 2) this.kick(t + (beatInBar === 2 ? beatLen * 0.5 : 0));
-            this.hat(t + beatLen * 0.5);          // swung off-beat hat
-            if (beatInBar === 1 || beatInBar === 3) this.hat(t, 0.03);
-
-            // Gentle melody from the chord, an octave up, with some rests
-            if (Math.random() < 0.5) {
-                const note = chord[1 + Math.floor(Math.random() * (chord.length - 1))] + 12;
-                this.pluck(note, t + (Math.random() < 0.3 ? beatLen * 0.5 : 0));
-            }
-
-            this.nextBeatTime += beatLen;
-            this.beat++;
-        }
-    }
-
-    async play() {
-        if (!this.ctx) this.init();
-        await this.ctx.resume();
-        this.nextBeatTime = this.ctx.currentTime + 0.1;
-        clearInterval(this.timer);
-        this.timer = setInterval(() => this.schedule(), 50);
-    }
-
-    pause() {
-        clearInterval(this.timer);
-        if (this.ctx) this.ctx.suspend();
-    }
-
-    next() {
-        this.trackIndex = (this.trackIndex + 1) % TRACKS.length;
-        this.beat = 0;
-        if (this.ctx) this.nextBeatTime = this.ctx.currentTime + 0.3;
-        return TRACKS[this.trackIndex].name;
-    }
-
-    setVolume(v) {
-        this.volume = v;
-        if (this.master) this.master.gain.setTargetAtTime(v * 0.6, this.ctx.currentTime, 0.05);
-    }
-}
-
-const player = document.querySelector(".player");
-
-if (player && (window.AudioContext || window.webkitAudioContext)) {
-    const radio = new LofiRadio();
-    const playBtn = document.getElementById("play-btn");
-    const nextBtn = document.getElementById("next-btn");
-    const volume = document.getElementById("volume");
-    const trackName = document.getElementById("track-name");
-    let playing = false;
-
-    playBtn.addEventListener("click", async () => {
-        playing = !playing;
-        if (playing) await radio.play();
-        else radio.pause();
-        player.classList.toggle("is-playing", playing);
-        playBtn.setAttribute("aria-label", playing ? "Pause music" : "Play lo-fi music");
-    });
-
-    nextBtn.addEventListener("click", () => {
-        trackName.textContent = radio.next();
-    });
-
-    volume.addEventListener("input", () => radio.setVolume(volume.value / 100));
-} else if (player) {
-    player.hidden = true; // Very old browser: no Web Audio
-}
+updateHint();
