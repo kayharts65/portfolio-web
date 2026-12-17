@@ -732,55 +732,11 @@ a { color: var(--berry); text-underline-offset: 3px; }
     transform: scale(calc(1 + var(--k, 0) * var(--z)));
 }
 
-/* Sky: dusk lilac fading to sage, with a warm glow where the cottage sits */
+/* Background: just a soft plum-to-rose gradient, with a faint blush where the rose floats */
 .layer-sky {
     background:
-        radial-gradient(ellipse 46% 34% at 24% 74%, rgba(255, 210, 140, .42), transparent 70%),
-        radial-gradient(ellipse 60% 42% at 50% 56%, rgba(130, 160, 140, .32), transparent 72%),
-        linear-gradient(180deg, #1F1B35 0%, #34304F 26%, #5F5878 50%, #7E927F 74%, #46604F 100%);
-}
-
-/* Soft shafts of golden light */
-.layer-rays {
-    background: conic-gradient(from 196deg at 80% -14%,
-        transparent 0 4deg, rgba(255, 240, 200, .15) 6deg 9deg, transparent 11deg 16deg,
-        rgba(255, 240, 200, .10) 18deg 21deg, transparent 24deg 30deg,
-        rgba(255, 240, 200, .13) 33deg 36deg, transparent 39deg 360deg);
-    mix-blend-mode: screen;
-    animation: rays 14s ease-in-out infinite alternate;
-}
-@keyframes rays { from { opacity: .45; } to { opacity: .95; } }
-
-.layer-cottage {
-    left: 4%;
-    top: auto;
-    bottom: 17%;
-    width: min(38vw, 520px);
-    height: auto;
-    aspect-ratio: 4 / 3;
-    inset: auto auto 17% 4%;
-    opacity: .92;
-    filter: blur(calc(1.2px + var(--z) * 2.4px)) saturate(.85);
-    transform-origin: 0% 100%;
-    transform: scale(calc(1 + var(--k) * var(--z))) translateX(calc(var(--z) * -4%));
-}
-.layer-cottage .win { animation: flicker 5s ease-in-out infinite; }
-.layer-cottage .win:nth-of-type(2) { animation-delay: 1.7s; }
-@keyframes flicker { 0%, 100% { opacity: 1; } 45% { opacity: .72; } 60% { opacity: .95; } }
-.layer-cottage .smoke { animation: smoke 7s ease-in-out infinite; transform-box: fill-box; }
-@keyframes smoke { 0%, 100% { opacity: .85; transform: translate(0, 0); } 50% { opacity: .35; transform: translate(10px, -8px); } }
-
-/* Out-of-focus bokeh drifting in the air */
-.layer-bokeh i {
-    position: absolute;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(var(--c), .5), rgba(var(--c), .12) 55%, transparent 72%);
-    filter: blur(3px);
-    animation: bokeh var(--t) ease-in-out var(--d) infinite alternate;
-}
-@keyframes bokeh {
-    from { transform: translate(0, 0) scale(.9); opacity: .35; }
-    to   { transform: translate(18px, -26px) scale(1.08); opacity: .8; }
+        radial-gradient(ellipse 52% 46% at 50% 52%, rgba(255, 120, 170, .20), transparent 72%),
+        linear-gradient(180deg, #1B1030 0%, #341C55 36%, #5A2A66 66%, #7E3563 100%);
 }
 
 /* ---------- Fairy lights ---------- */
@@ -800,15 +756,12 @@ a { color: var(--berry); text-underline-offset: 3px; }
     70%      { opacity: .7; transform: scale(.8); }
 }
 
-.layer-foliage { filter: blur(calc(.4px + var(--z) * 1.6px)); }
-.layer-near { filter: blur(7px); opacity: .9; }
-.layer-ground { filter: blur(.5px); }
 
 .vignette {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(ellipse at 50% 52%, transparent 52%, rgba(18, 12, 30, .55) 100%);
+    background: radial-gradient(ellipse at 50% 52%, transparent 58%, rgba(14, 8, 28, .45) 100%);
 }
 
 /* Floating dust and, while the rose is dead, a few dried petals */
@@ -833,17 +786,18 @@ a { color: var(--berry); text-underline-offset: 3px; }
 .fallen span {
     position: absolute;
     left: 50%;
-    top: 52%;
+    top: 56%;
     width: 18px;
     height: 24px;
     border-radius: 60% 60% 55% 55% / 70% 70% 40% 40%;
-    background: linear-gradient(160deg, #8F6D62, #55402F);
+    background: linear-gradient(160deg, #FF9BBB, #C2417A);
+    box-shadow: 0 0 14px 3px rgba(255, 110, 165, .55);
     opacity: 0;
     animation: shed var(--t) ease-in infinite var(--d);
 }
 @keyframes shed {
     0%, 6% { transform: translate(0, 0) rotate(0); opacity: 0; }
-    16%  { opacity: .7; }
+    16%  { opacity: .9; }
     100% { transform: translate(var(--x), 46vh) rotate(calc(var(--r) * 6)); opacity: 0; }
 }
 
@@ -865,12 +819,40 @@ a { color: var(--berry); text-underline-offset: 3px; }
 
 .rose-halo {
     position: absolute;
-    inset: -30%;
+    inset: -34%;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 190, 205, .55), rgba(255, 170, 190, .18) 42%, transparent 68%);
-    opacity: calc(.1 + .9 * var(--v));
+    background: radial-gradient(circle, rgba(255, 100, 160, .85), rgba(255, 80, 145, .32) 38%, transparent 68%);
+    opacity: calc(.7 + .3 * var(--v));
+    pointer-events: none;
+    animation: halo 4.6s ease-in-out infinite alternate;
+}
+@keyframes halo { from { scale: .93; } to { scale: 1.07; } }
+
+/* The enchanted rose: limp on the outside, light glowing from within */
+.rose-core {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--u) * 200);
+    height: calc(var(--u) * 200);
+    margin: calc(var(--u) * -100) 0 0 calc(var(--u) * -100);
+    transform: scale(calc(.74 + .26 * var(--v)));
     pointer-events: none;
 }
+.rose-glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 84%;
+    height: 84%;
+    margin: -42% 0 0 -42%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 175, 205, .8), rgba(255, 90, 150, .42) 30%, rgba(255, 70, 140, .12) 52%, transparent 68%);
+    mix-blend-mode: screen;
+    pointer-events: none;
+    animation: ember 3.8s ease-in-out infinite alternate;
+}
+@keyframes ember { from { opacity: .6; scale: .92; } to { opacity: 1; scale: 1.06; } }
 
 .stem {
     position: absolute;
@@ -880,7 +862,9 @@ a { color: var(--berry); text-underline-offset: 3px; }
     height: calc(var(--u) * 1100);
     margin-left: calc(var(--u) * -110);
     overflow: visible;
-    filter: saturate(calc(.4 + .6 * var(--v))) brightness(calc(.7 + .3 * var(--v)));
+    filter: saturate(calc(.5 + .5 * var(--v))) brightness(calc(.8 + .2 * var(--v)));
+    -webkit-mask-image: linear-gradient(180deg, #000 0 42%, transparent 78%);
+    mask-image: linear-gradient(180deg, #000 0 42%, transparent 78%);
 }
 .stem-wilt { opacity: calc(1 - var(--v)); }
 .stem-live { opacity: var(--v); }
@@ -893,17 +877,13 @@ a { color: var(--berry); text-underline-offset: 3px; }
     transform-origin: 50% 50%;
     transform:
         perspective(calc(var(--S) * 2.2))
-        rotateX(calc(8deg + (1 - var(--v)) * 32deg))
-        rotate(calc((1 - var(--v)) * -11deg))
-        translateY(calc((1 - var(--v)) * var(--S) * .05));
-    filter: saturate(calc(.3 + .7 * var(--v))) sepia(calc((1 - var(--v)) * .4)) brightness(calc(.7 + .3 * var(--v)));
+        rotateX(calc(8deg + (1 - var(--v)) * 30deg))
+        rotate(calc((1 - var(--v)) * -15deg))
+        translateY(calc((1 - var(--v)) * var(--S) * .06));
+    filter: saturate(calc(.75 + .25 * var(--v))) brightness(calc(.95 + .05 * var(--v))) drop-shadow(0 0 calc(var(--S) * .045) rgba(255, 85, 150, .75));
 }
 
 .ring, .rose-shade { position: absolute; inset: 0; pointer-events: none; }
-/* The small inner petals are the first to look dried out: brown and dim until the rose wakes */
-.ring3, .ring4 {
-    filter: sepia(calc((1 - var(--v)) * .9)) saturate(calc(.25 + .75 * var(--v))) brightness(calc(.5 + .5 * var(--v)));
-}
 
 /* Every petal pivots at the heart of the rose. Wilted petals are cupped shut,
    twisted and a little smaller; as vitality rises they uncurl and fan open. */
@@ -1358,7 +1338,7 @@ html:not(.js) .scrim, html:not(.js) .win-arrow { display: none; }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .layer-rays, .layer-bokeh i, .layer-lights .halo, .layer-cottage .win, .layer-cottage .smoke,
-    .motes b, .fallen span, .hint { animation: none !important; }
+    .motes b, .fallen span, .hint, .rose-halo, .rose-glow { animation: none !important; }
     .layer-lights .halo { opacity: .85; transform: none; }
     .motes, .fallen { display: none; }
     .js .page, .js .page.is-open, .js .page.is-swap { transition: none !important; }
