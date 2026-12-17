@@ -1,5 +1,27 @@
 # What changed
 
+## Update 4: Cozy night aesthetic + lo-fi radio
+
+Inspired by cozy lo-fi room games: same flower menu, new mood. All art is original.
+
+- **Deep plum "room" background** with a warm pink-red glow behind the flower, and cream text.
+- **Flat, cozy-illustration petals** in hot rose-pinks with a flat shadow band and a small highlight. Labels are cream pills with plum text.
+- **Decor:**
+  - glowing string lights that gently flicker
+  - a swaying hanging plant in a macramé hanger
+  - a potted plant
+  - a sleeping cat (breathing, tail swish, floating "z"s) next to a stack of books and a steaming mug
+
+  Phones show only the cat, to keep things uncluttered.
+- **Lo-fi radio:**
+  - a fixed player with play/pause, next track, and a volume slider
+  - the music is generated live in the browser with the Web Audio API (jazzy chords, a soft melody with echo, a quiet beat, vinyl crackle), so there are no audio files and nothing to license
+  - three original "tracks": *Petals & Pixels*, *Late Night Commit*, *Wisteria Rain*
+  - it never autoplays, and it keeps playing while you browse pages
+- The page bars inside each petal page now use the plum color, so the whole site feels like one place.
+- **Fix:** Skills chips were invisible on the pink-tinted pages; they now use a white background.
+- **Reduced motion:** turns off the light flicker, plant sway, cat animation, and equalizer.
+
 ## Update 3: Fairy avatar that looks like Kayloni
 
 - **New avatar based on Kayloni's photo:** long burgundy box braids with a center part, black rectangular glasses, a big bright smile, a black ribbed mock-neck top with a silver necklace, silver stud earrings, and a wisteria sprig tucked in her braids. It's drawn in a soft, cozy-game illustration style (warm palette, soft brown outlines, gentle shading) and is an original character, not a copy of any existing game's or film's art.

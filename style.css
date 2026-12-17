@@ -730,8 +730,8 @@ a { color: var(--berry); text-underline-offset: 3px; }
 
 /* Size of the flower: fits both narrow phones and short laptop screens */
 .flower-wrap {
-    --size: min(86vw, 52vh, 500px);
-    --size: min(86vw, 52svh, 500px);
+    --size: min(86vw, 48vh, 480px);
+    --size: min(86vw, 48svh, 480px);
     position: relative;
     width: var(--size);
     height: calc(var(--size) * 1.22);
@@ -1153,6 +1153,266 @@ a { color: var(--berry); text-underline-offset: 3px; }
     to { transform: translate(var(--dx, 0), var(--dy, 30px)) scale(.2) rotate(90deg); opacity: 0; }
 }
 
+/* =====================================================
+   COZY NIGHT THEME for the home screen
+   Deep plum walls, warm pink glow, string lights,
+   flat-shaded petals, plants, a sleepy cat, lo-fi radio.
+   ===================================================== */
+
+:root {
+    --plum: #4A1E3F;
+    --plum-deep: #2E1029;
+    --plum-soft: #6B2D5A;
+    --glow-pink: #FF5C7A;
+    --cream: #FFF1E6;
+    --cream-muted: #F3D3DF;
+}
+
+.garden {
+    background:
+        radial-gradient(ellipse at 50% 58%, rgba(255, 92, 122, .38), transparent 46%),
+        radial-gradient(ellipse at 50% 120%, rgba(255, 140, 120, .25), transparent 55%),
+        linear-gradient(180deg, var(--plum-deep) 0%, var(--plum) 45%, #5A2249 100%);
+    color: var(--cream);
+    padding-top: clamp(56px, 7vw, 84px);   /* room for the string lights */
+    padding-bottom: 96px;                  /* room for the music player */
+}
+
+.garden .eyebrow { color: #FFB3C4; }
+.garden-head h1 { color: var(--cream); text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.garden-tag { color: var(--cream-muted); }
+.garden-tag em { color: #FFB3C4; }
+.garden-hint, .garden-foot { color: var(--cream-muted); }
+.garden-hint a { color: #FFD27A; }
+.garden a:focus-visible { outline-color: #FFD27A; }
+
+/* Soft warm light pooling behind the flower */
+.glow-orb {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    width: min(90vw, 760px);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 120, 140, .35), rgba(255, 92, 122, .12) 45%, transparent 70%);
+    pointer-events: none;
+    animation: glow 6s ease-in-out infinite;
+}
+
+/* Flat-shaded cozy petals */
+.petal a {
+    background: var(--petal);
+    box-shadow:
+        inset 0 calc(var(--size) * -.07) 0 var(--petal-deep),
+        inset 0 0 0 2px rgba(46, 16, 41, .18),
+        0 8px 20px -8px rgba(30, 8, 26, .6);
+}
+.petal a::before {             /* little flat highlight */
+    content: "";
+    position: absolute;
+    left: 26%;
+    top: 12%;
+    width: 22%;
+    height: 14%;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .35);
+    transform: rotate(-20deg);
+}
+.petal:nth-child(1) a { --petal: #FF8FA3; --petal-deep: #E8617C; }
+.petal:nth-child(2) a { --petal: #FF7A93; --petal-deep: #D9506E; }
+.petal:nth-child(3) a { --petal: #F76587; --petal-deep: #C93F62; }
+.petal:nth-child(4) a { --petal: #EE5A7E; --petal-deep: #BE3659; }
+.petal:nth-child(5) a { --petal: #FF8499; --petal-deep: #DE5873; }
+.petal:nth-child(6) a { --petal: #FF9AAE; --petal-deep: #E86A85; }
+
+.petal-label {
+    background: var(--cream);
+    color: var(--plum);
+    box-shadow: 0 3px 0 rgba(46, 16, 41, .25);
+}
+.petal a:hover .petal-label,
+.petal a:focus-visible .petal-label { background: var(--plum); color: var(--cream); }
+.petal a:focus-visible { outline-color: #FFD27A; }
+
+.speech {
+    background: var(--cream);
+    color: var(--plum);
+    box-shadow: 0 4px 0 rgba(46, 16, 41, .3);
+}
+.speech strong { color: #C93F62; }
+
+.falling-petals span { background: linear-gradient(to top, #E8617C, #FF9AAE); opacity: .5; }
+
+/* String lights */
+.string-lights {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: clamp(60px, 8vw, 110px);
+    pointer-events: none;
+}
+.bulb { animation: bulb 2.4s ease-in-out var(--d) infinite; }
+@keyframes bulb {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: .55; }
+}
+
+/* Plants and cat */
+.decor { position: absolute; pointer-events: none; }
+.hanging-plant {
+    top: 0;
+    right: clamp(8px, 5vw, 90px);
+    width: clamp(70px, 9vw, 120px);
+    transform-origin: 50% 0;
+    animation: sway 7s ease-in-out infinite;
+}
+.potted-plant {
+    left: clamp(4px, 4vw, 80px);
+    bottom: 76px;
+    width: clamp(110px, 14vw, 200px);
+}
+.cat-books {
+    right: clamp(4px, 4vw, 80px);
+    bottom: 76px;
+    width: clamp(150px, 17vw, 240px);
+}
+.cat { animation: breathe 3.6s ease-in-out infinite; transform-origin: 70px 172px; }
+@keyframes breathe {
+    0%, 100% { transform: scale(1, 1); }
+    50%      { transform: scale(1.02, 1.04); }
+}
+.cat-tail { animation: tail 3s ease-in-out infinite; transform-origin: 116px 168px; transform-box: view-box; }
+@keyframes tail {
+    0%, 100% { transform: rotate(0); }
+    50%      { transform: rotate(-8deg); }
+}
+.zzz { animation: zzz 3s ease-in-out infinite; }
+.zzz2 { animation-delay: 1.5s; }
+@keyframes zzz {
+    0%   { opacity: 0; transform: translateY(6px); }
+    40%  { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-10px); }
+}
+.steam { animation: zzz 2.6s ease-in-out infinite; }
+
+/* Keep decor clear of the flower on narrower screens */
+@media (max-width: 1100px) {
+    .potted-plant, .cat-books { width: clamp(90px, 12vw, 150px); }
+}
+@media (max-width: 760px) {
+    .hanging-plant, .potted-plant { display: none; }
+    .cat-books { width: 104px; right: -4px; bottom: 66px; opacity: .9; }
+    .garden-foot { padding-right: 70px; }
+}
+
+/* Chips stay visible on the pink-tinted pages */
+.page:nth-of-type(even) .chips li { background: var(--white); }
+
+/* Page bar picks up the cozy plum so the pages feel like the same house */
+.page-bar,
+.page:nth-of-type(even) .page-bar {
+    background: rgba(74, 30, 63, .96);
+    border-bottom-color: var(--plum-deep);
+}
+.page-bar .back-btn { background: var(--glow-pink); color: var(--plum-deep); }
+.page-bar .back-btn:hover { background: #FF8FA3; }
+.page-pills a { color: var(--cream); }
+.page-pills a:hover { background: var(--plum-soft); }
+.page-pills a[aria-current="page"] { background: var(--cream); color: var(--plum); }
+.page-bar :focus-visible { outline-color: #FFD27A; }
+.page .next-petal { padding-bottom: 110px; }   /* clear the music player */
+
+/* =====================================================
+   LO-FI MUSIC PLAYER
+   ===================================================== */
+
+.player {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 18px 8px 12px;
+    max-width: calc(100vw - 20px);
+    background: rgba(46, 16, 41, .92);
+    color: var(--cream);
+    border: 1px solid rgba(255, 179, 196, .25);
+    border-radius: 999px;
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.player-btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--cream);
+    color: var(--plum);
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, .3);
+    transition: transform .15s, background .2s;
+}
+.player-btn:hover { background: #FFD9E2; }
+.player-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, .3); }
+.player-btn:focus-visible { outline: 3px solid #FFD27A; outline-offset: 2px; }
+
+.icon-pause { display: none; }
+.player.is-playing .icon-play { display: none; }
+.player.is-playing .icon-pause { display: block; }
+
+.volume input {
+    width: 90px;
+    accent-color: #FF8FA3;
+    cursor: pointer;
+}
+.volume input:focus-visible { outline: 3px solid #FFD27A; outline-offset: 4px; }
+
+.track {
+    font-size: .85rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.track-name { font-weight: 700; }
+.track-by { color: var(--cream-muted); }
+
+.eq {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 18px;
+    width: 18px;
+}
+.eq span {
+    flex: 1;
+    height: 30%;
+    background: #FF8FA3;
+    border-radius: 1px;
+}
+.player.is-playing .eq span { animation: eq .9s ease-in-out infinite; }
+.player.is-playing .eq span:nth-child(2) { animation-delay: .2s; }
+.player.is-playing .eq span:nth-child(3) { animation-delay: .4s; }
+.player.is-playing .eq span:nth-child(4) { animation-delay: .1s; }
+@keyframes eq {
+    0%, 100% { height: 25%; }
+    50%      { height: 100%; }
+}
+
+@media (max-width: 520px) {
+    .track-by { display: none; }
+    .volume input { width: 64px; }
+    .player { gap: 8px; padding-inline: 10px 14px; }
+}
+
 /* ---------- RESPONSIVE ---------- */
 
 @media (max-width: 980px) {
@@ -1186,7 +1446,7 @@ a { color: var(--berry); text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .falling-petals, .twinkles { display: none; }
-    .flower-center::after, .avatar-sparkles, .wings { animation: none !important; }
+    .flower-center::after, .avatar-sparkles, .wings, .glow-orb, .bulb, .hanging-plant, .cat, .cat-tail, .zzz, .steam, .eq span { animation: none !important; }
     .flower, .speech { animation: none !important; }
     .js .page, .js .page.is-open { transition: none !important; }
 

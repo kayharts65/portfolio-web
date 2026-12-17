@@ -32,6 +32,8 @@ The home screen is a flower. Each petal is a link to a page (`#about`, `#work`, 
 
 **Adding a petal:** add an `<li class="petal" style="--i:N">` in the flower, and a matching `<section class="page">`. The petals are spaced 60° apart for six, so change `--i * 60deg` in `style.css` (`.petal`) to `360 / count`.
 
+**Lo-fi radio:** the music player at the bottom is generated with the Web Audio API (`LofiRadio` in `script.js`). To add or change a song, edit the `TRACKS` list: each track has a name, a tempo (`bpm`), and four chords written as MIDI note numbers (60 = middle C).
+
 ## Adding your photos
 
 Drop these files into `assets/photos/` and they appear automatically. Until then, a styled placeholder shows instead:
