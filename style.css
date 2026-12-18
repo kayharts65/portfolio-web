@@ -1222,7 +1222,7 @@ html:not(.js) .scrim, html:not(.js) .win-arrow { display: none; }
 /* ---------- Responsive ---------- */
 
 @media (max-width: 980px) {
-    .portrait { max-width: 340px; grid-row: 1; justify-self: start; }
+    .portrait { max-width: 340px; grid-row: 1; justify-self: center; }
     .about-grid, .about-top { grid-template-columns: 1fr; }
     .about-photo { max-width: 380px; }
     .pillars { grid-template-columns: 1fr; }
