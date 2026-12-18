@@ -231,6 +231,7 @@
                         tmpColor.lerp(C.lip, smooth(0.45, 1, w) * (0.55 + 0.35 * t));
                         tmpColor.lerp(C.edge, smooth(0.8, 1, w) * 0.4 + au * au * au * 0.18 * edgeFade);
                         tmpColor.lerp(C.lip, wilt * 0.95 * smooth(0.0, 0.7, w));
+                        tmpColor.lerp(C.edge, wilt * 0.35 * smooth(0.3, 1, w));
                         tmpColor.lerp(C.dried, wilt * 0.35 * t * Math.pow(w, 0.5));
                         // velvet: fine veins running up the petal, gently stronger at the lip
                         tmpColor.multiplyScalar(1 + 0.06 * Math.sin(u * 15 + sp.ph) * smooth(0.08, 0.6, w) + 0.035 * Math.sin(u * 37 + w * 6 + sp.ph * 2) * smooth(0.2, 0.8, w));
@@ -351,8 +352,8 @@
         // an S-shaped stem that arches over, like the enchanted rose in the fairy tale
         stemPoints[1].set(-wilt * 0.3, -4.1, 0);
         stemPoints[2].set(-wilt * 0.12, -2.3 - rise * 0.3, 0);
-        stemPoints[3].set(wilt * 0.2, -0.7 - rise * 0.35, 0);
-        stemPoints[4].set(wilt * 1.25, -rise * 1.05 - wilt * 0.25, 0);
+        stemPoints[3].set(wilt * 0.45, -0.7 - rise * 0.35, 0);
+        stemPoints[4].set(wilt * 1.2, -rise * 1.05 - wilt * 0.25, 0);
         // the whole flower sinks down while it is dead and rises as it grows
         const sink = Math.pow(wilt, 1.15) * 2.1;
         curSink = sink;
@@ -368,7 +369,9 @@
 
         curve.getTangent(1, tmpTangent);
         head.position.copy(stemPoints[4]);
-        head.rotation.set(-wilt * 0.2, 0.0, Math.atan2(-tmpTangent.x, tmpTangent.y) + wilt * 1.75);
+        // limp: the bud hangs straight down from the hooked stem; growing swings it back up
+        const hang = Math.pow(wilt, 1.25);
+        head.rotation.set(-wilt * 0.12, 0.0, lerp(Math.atan2(-tmpTangent.x, tmpTangent.y), -Math.PI, hang));
 
         leaves.forEach((leaf) => {
             curve.getPoint(leaf.at, tmpV);
@@ -397,7 +400,7 @@
         head.updateMatrixWorld(true);
         const hp = head.getWorldPosition(tmpV);
         const shift = dist * FOV_TAN * lerp(0.34, -0.03, ease);        // far away: rose sits low in the frame
-        const tx = hp.x * (1 - ease * 0.9), ty = hp.y + curSink * 0.62 + shift, tz = hp.z;
+        const tx = hp.x * (1 - ease * 0.9), ty = hp.y + curSink * 0.62 - Math.pow(1 - v, 1.25) * 1.5 + shift, tz = hp.z;
         const el = elevation + lift;
         camera.position.set(
             tx + dist * Math.sin(azimuth) * Math.cos(el),
@@ -432,7 +435,7 @@
         fillBank(sepals, v, 0, hoverOf);
 
         heart.intensity = lerp(8, 6, v) * (reduceMotion ? 1 : 0.92 + 0.08 * Math.sin(sec * 1.7));
-        petalMaterial.emissiveIntensity = lerp(0.45, 0.16, v);
+        petalMaterial.emissiveIntensity = lerp(0.7, 0.16, v);
 
         const dist = placeCamera(sec);
         key.target.position.copy(head.position);
