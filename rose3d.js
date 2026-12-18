@@ -155,7 +155,7 @@
     const C = {
         deep: new T.Color(0x34051a), mid: new T.Color(0x5e0719), lip: new T.Color(0x9c1c3f),
         edge: new T.Color(0xc9476c), dried: new T.Color(0x9a4668), hover: new T.Color(0xff93b2),
-        sepal: new T.Color(0x2f5a3a), sepalDry: new T.Color(0x3b3a30),
+        sepal: new T.Color(0x3f7a4a), sepalDry: new T.Color(0x5a5a3a), claw: new T.Color(0xc77c8c), crisp: new T.Color(0x4a2a24),
     };
 
     // petal outline: narrow claw at the base, widest about 60% up, rounded tip
@@ -171,12 +171,12 @@
             let L, wid, r0, y0, th0, K, lip;
 
             if (sp.sepal) {
-                L = 0.5; wid = 0.1; r0 = 0.2; y0 = -0.12;
-                th0 = lerp(2.5, 2.0, v) + wilt * 0.15; K = -0.3; lip = 0;
+                L = 0.46; wid = 0.14; r0 = 0.2; y0 = -0.12;
+                th0 = lerp(2.55, 2.0, v); K = -0.3; lip = 0;
             } else {
                 const tp = Math.pow(t, 1.1), tk = Math.pow(t, 1.3);
                 L = (0.42 + 0.8 * t) * sp.lJ * (1 - 0.1 * wilt);
-                wid = (0.27 + 0.45 * t) * sp.wJ * (1 + 0.45 * wilt);
+                wid = (0.27 + 0.45 * t) * sp.wJ * (1 + 0.7 * wilt);
                 r0 = 0.05 + 0.24 * t;
                 y0 = -0.16 * t * t;
                 const open0 = lerp(0.1, 0.86, tp), openK = lerp(0.12, 0.9, tk);
@@ -213,9 +213,12 @@
                     delta = clamp(delta, -1.75, 1.75);
                     // ruffled lip and a lift at the edges
                     const ruffle = sp.rf * edgeFade * (0.022 * Math.sin(u * 4.6 + sp.ph) + 0.01 * Math.sin(u * 11 + sp.ph * 1.7 + w * 3)) * (0.35 + 0.65 * v);
-                    const curl = 0.06 * edgeFade * u * u * (0.5 + t);
-                    const rr = rho[j] + ruffle + curl * 0.6;
-                    const yv = yy[j] - curl * 0.5;
+                    const curl = edgeFade * u * u * (0.06 * (0.5 + t) + 0.1 * t * t * t);
+                    // the outer petals roll their lips back and have a tiny notch at the tip
+                    const roll = (0.04 + 0.07 * t * t) * smooth(0.8, 1, w) * (0.35 + 0.65 * v) * (sp.sepal ? 0 : 1);
+                    const notch = (sp.sepal ? 0 : 0.03 * t) * smooth(0.92, 1, w) * Math.exp(-u * u * 12);
+                    const rr = rho[j] + ruffle + curl * 0.6 + roll;
+                    const yv = yy[j] - curl * 0.5 + roll * 0.7 - notch;
                     const a = sp.phi + delta;
                     const p = (base + j * (NU + 1) + i) * 3;
                     positions[p] = rr * Math.sin(a);
@@ -233,8 +236,10 @@
                         tmpColor.lerp(C.lip, wilt * 0.95 * smooth(0.0, 0.7, w));
                         tmpColor.lerp(C.edge, wilt * 0.35 * smooth(0.3, 1, w));
                         tmpColor.lerp(C.dried, wilt * 0.35 * t * Math.pow(w, 0.5));
+                        tmpColor.lerp(C.claw, t * 0.34 * (1 - smooth(0.0, 0.3, w)));           // pale heel where the petal joins
+                        tmpColor.lerp(C.crisp, wilt * 0.55 * t * smooth(0.86, 1, w) * (0.6 + 0.4 * Math.sin(u * 9 + sp.ph)));   // dry papery edges
                         // velvet: fine veins running up the petal, gently stronger at the lip
-                        tmpColor.multiplyScalar(1 + 0.06 * Math.sin(u * 15 + sp.ph) * smooth(0.08, 0.6, w) + 0.035 * Math.sin(u * 37 + w * 6 + sp.ph * 2) * smooth(0.2, 0.8, w));
+                        tmpColor.multiplyScalar(1 + (0.05 + 0.04 * t) * Math.sin(u * 15 + sp.ph) * smooth(0.08, 0.6, w) + 0.035 * Math.sin(u * 37 + w * 6 + sp.ph * 2) * smooth(0.2, 0.8, w));
                         if (hov > 0) tmpColor.lerp(C.hover, hov * 0.45);
                         const shade = lerp(0.56, 1, smooth(0, 0.62, w)) * lerp(0.62, 1, smooth(0, 0.85, t * 1.25)) * (1 + 0.3 * wilt);
                         tmpColor.multiplyScalar(shade * (1 + wilt * (0.16 * Math.sin(s * 2.3 + 0.7) - 0.22 * au * au * au * au)));
@@ -249,36 +254,104 @@
     }
 
     // ---------- stem, leaves, thorns ----------
-    const stemMaterial = new T.MeshStandardMaterial({ color: 0x3a6a46, roughness: 0.55, emissive: 0x0d2a16, emissiveIntensity: 0.6 });
-    const stemMesh = new T.Mesh(new T.BufferGeometry(), stemMaterial);
+    const STEM_N = 60, STEM_R = 10;
+    const NODES = [0.3, 0.46, 0.22, 0.38, 0.55, 0.7, 0.84];       // where leaves and thorns attach
+    const stemMaterial = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0, emissive: 0x10240f, emissiveIntensity: 0.5 });
+    const stemGeometry = new T.BufferGeometry();
+    const stemPos = new Float32Array((STEM_N + 1) * (STEM_R + 1) * 3);
+    const stemCol = new Float32Array((STEM_N + 1) * (STEM_R + 1) * 3);
+    const stemIdx = [];
+    for (let i = 0; i < STEM_N; i++) for (let j = 0; j < STEM_R; j++) {
+        const a = i * (STEM_R + 1) + j, b = a + 1, c = a + STEM_R + 1, d = c + 1;
+        stemIdx.push(a, b, c, b, d, c);
+    }
+    (function colourStem() {
+        const base = new T.Color(0x4a4a22), mid = new T.Color(0x3b7040), top = new T.Color(0x56733a), red = new T.Color(0x7a4030), c = new T.Color();
+        for (let i = 0; i <= STEM_N; i++) {
+            const t = i / STEM_N;
+            for (let j = 0; j <= STEM_R; j++) {
+                const ang = (j / STEM_R) * Math.PI * 2;
+                c.copy(base).lerp(mid, smooth(0.0, 0.3, t)).lerp(top, smooth(0.6, 1, t));
+                c.lerp(red, 0.2 + 0.18 * Math.cos(ang) + 0.1 * Math.sin(t * 38));      // a flush of red-brown on one side, like real stems
+                const p = (i * (STEM_R + 1) + j) * 3;
+                stemCol[p] = c.r; stemCol[p + 1] = c.g; stemCol[p + 2] = c.b;
+            }
+        }
+    })();
+    stemGeometry.setAttribute("position", new T.BufferAttribute(stemPos, 3));
+    stemGeometry.setAttribute("color", new T.BufferAttribute(stemCol, 3));
+    stemGeometry.setIndex(stemIdx);
+    const stemMesh = new T.Mesh(stemGeometry, stemMaterial);
     stemMesh.frustumCulled = false;
     stemMesh.castShadow = true;
     scene.add(stemMesh);
 
-    function leafGeometry() {
-        const gu = 6, gw = 12;
-        const pos = [], idx = [];
+    // one serrated, veined leaflet, pushed into shared arrays through a matrix
+    function addLeaflet(P, Cl, I, m, L, W) {
+        const gu = 10, gw = 36, base = P.length / 3;
+        const v3 = new T.Vector3(), col = new T.Color();
+        const dark = new T.Color(0x244f2c), light = new T.Color(0x4f8f52), vein = new T.Color(0x8fb56e), edgeRed = new T.Color(0x7a3a2e);
         for (let j = 0; j <= gw; j++) {
             const w = j / gw;
-            const half = 0.15 * Math.pow(Math.sin(Math.PI * Math.pow(w, 0.62)), 0.8);
+            const saw = (w * 9) % 1;
+            const half = W * L * Math.pow(Math.sin(Math.PI * Math.pow(w, 0.72)), 0.78) * (1 + 0.075 * saw);
             for (let i = 0; i <= gu; i++) {
-                const u = -1 + (2 * i) / gu;
-                const serration = Math.abs(u) > 0.75 ? Math.sin(w * 46) * 0.012 : 0;
-                pos.push(w * 0.95, -0.2 * w * w - 0.05 * Math.abs(u) * Math.sin(Math.PI * w), u * half + serration);
+                const u = -1 + (2 * i) / gu, au = Math.abs(u);
+                v3.set(w * L, au * half * 0.42 - 0.12 * L * w * w, u * half).applyMatrix4(m);   // folded along the midrib, drooping tip
+                P.push(v3.x, v3.y, v3.z);
+                col.copy(dark).lerp(light, 0.35 + 0.5 * (1 - au) * (0.4 + w * 0.6));
+                const vs = Math.abs(((w * 8 - au * 1.7) % 1 + 1) % 1 - 0.5) * 2;
+                col.lerp(vein, 0.3 * smooth(0.82, 1, vs) * smooth(0.05, 0.3, w) * (1 - au * 0.5));
+                col.lerp(vein, au < 0.07 ? 0.55 : 0);
+                col.lerp(edgeRed, 0.4 * smooth(0.82, 1, au));
+                Cl.push(col.r, col.g, col.b);
             }
         }
         for (let j = 0; j < gw; j++) for (let i = 0; i < gu; i++) {
-            const a = j * (gu + 1) + i, b = a + 1, c = a + gu + 1, d = c + 1;
-            idx.push(a, c, b, b, c, d);
+            const a = base + j * (gu + 1) + i, b = a + 1, c = a + gu + 1, d = c + 1;
+            I.push(a, c, b, b, c, d);
         }
+    }
+
+    // a rose leaf is compound: a thin leaf-stalk with five leaflets
+    function compoundLeafGeometry() {
+        const P = [], Cl = [], I = [];
+        const m = new T.Matrix4(), q = new T.Matrix4();
+        // leaf-stalk
+        const R = 7, N = 8, stalkCol = new T.Color(0x3d6a3a);
+        const sb = P.length / 3;
+        for (let i = 0; i <= N; i++) {
+            const t = i / N, x = t * 0.38, y = -0.05 * t * t, r = 0.016 * (1 - 0.5 * t);
+            for (let j = 0; j <= R; j++) {
+                const a = (j / R) * Math.PI * 2;
+                P.push(x, y + Math.cos(a) * r, Math.sin(a) * r);
+                Cl.push(stalkCol.r, stalkCol.g, stalkCol.b);
+            }
+        }
+        for (let i = 0; i < N; i++) for (let j = 0; j < R; j++) {
+            const a = sb + i * (R + 1) + j, b = a + 1, c = a + R + 1, d = c + 1;
+            I.push(a, b, c, b, d, c);
+        }
+        const place = (x, yaw, L, W, lift) => {
+            m.makeTranslation(x, -0.05 * (x / 0.38) * (x / 0.38), 0);
+            q.makeRotationY(yaw); m.multiply(q);
+            q.makeRotationZ(lift); m.multiply(q);
+            addLeaflet(P, Cl, I, m.clone(), L, W);
+        };
+        place(0.38, 0, 0.52, 0.27, 0.0);
+        place(0.27, 0.95, 0.34, 0.27, 0.05);
+        place(0.27, -0.95, 0.34, 0.27, 0.05);
+        place(0.14, 1.15, 0.28, 0.27, 0.08);
+        place(0.14, -1.15, 0.28, 0.27, 0.08);
         const g = new T.BufferGeometry();
-        g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
-        g.setIndex(idx);
+        g.setAttribute("position", new T.Float32BufferAttribute(P, 3));
+        g.setAttribute("color", new T.Float32BufferAttribute(Cl, 3));
+        g.setIndex(I);
         g.computeVertexNormals();
         return g;
     }
-    const leafGeo = leafGeometry();
-    const leafMaterial = new T.MeshStandardMaterial({ color: 0x4a8a58, roughness: 0.5, side: T.DoubleSide, emissive: 0x0d2a16, emissiveIntensity: 0.55 });
+    const leafGeo = compoundLeafGeometry();
+    const leafMaterial = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, side: T.DoubleSide, emissive: 0x0f2a14, emissiveIntensity: 0.45 });
     const leaves = [
         { at: 0.3, yaw: -0.25, scale: 1.25, flip: 1 },
         { at: 0.46, yaw: Math.PI + 0.3, scale: 1.05, flip: -1 },
@@ -292,11 +365,40 @@
         return { ...spec, pivot, mesh };
     });
 
-    const thornGeo = new T.ConeGeometry(0.028, 0.12, 6);
-    thornGeo.translate(0, 0.06, 0);
-    const thorns = [0.22, 0.38, 0.55, 0.7].map((at, i) => {
-        const mesh = new T.Mesh(thornGeo, stemMaterial);
-        mesh.userData = { at, side: i % 2 ? 1 : -1 };
+    // thorns: broad at the base, flattened, and curving down towards the ground
+    function thornGeometry() {
+        const N = 9, R = 8, P = [], I = [], Cl = [];
+        const base = new T.Color(0x6a3426), tip = new T.Color(0xb98a66), c = new T.Color();
+        for (let i = 0; i <= N; i++) {
+            const t = i / N;
+            const cx = -0.085 * t * t, cy = 0.2 * t - 0.01;
+            const rx = 0.05 * Math.pow(1 - t, 1.25) + 0.002, rz = 0.022 * Math.pow(1 - t, 1.1) + 0.001;
+            for (let j = 0; j <= R; j++) {
+                const a = (j / R) * Math.PI * 2;
+                P.push(cx + Math.cos(a) * rx, cy, Math.sin(a) * rz);
+                c.copy(base).lerp(tip, smooth(0.55, 1, t));
+                Cl.push(c.r, c.g, c.b);
+            }
+        }
+        for (let i = 0; i < N; i++) for (let j = 0; j < R; j++) {
+            const a = i * (R + 1) + j, b = a + 1, cc = a + R + 1, d = cc + 1;
+            I.push(a, b, cc, b, d, cc);
+        }
+        const g = new T.BufferGeometry();
+        g.setAttribute("position", new T.Float32BufferAttribute(P, 3));
+        g.setAttribute("color", new T.Float32BufferAttribute(Cl, 3));
+        g.setIndex(I);
+        g.computeVertexNormals();
+        return g;
+    }
+    const thornGeo = thornGeometry();
+    const thornMaterial = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, emissive: 0x2a0d0a, emissiveIntensity: 0.4, side: T.DoubleSide });
+    const thornSpecs = [[0.12, 1.0, 0.4], [0.2, 1.2, -0.5], [0.27, 0.9, 0.9], [0.36, 1.3, -0.2], [0.43, 1.0, 0.6], [0.52, 1.25, -0.8], [0.6, 0.9, 0.3], [0.68, 1.1, -0.4], [0.75, 0.8, 0.8]];
+    const thorns = thornSpecs.map(([at, size, yaw], i) => {
+        const mesh = new T.Mesh(thornGeo, thornMaterial);
+        mesh.scale.setScalar(size);
+        mesh.userData = { at, side: i % 2 ? 1 : -1, yaw };
+        mesh.castShadow = true;
         scene.add(mesh);
         return mesh;
     });
@@ -345,6 +447,30 @@
     const curve = new T.CatmullRomCurve3(stemPoints);
     const tmpTangent = new T.Vector3();
 
+
+    const stemFrames = {};
+    function buildStem() {
+        const frames = curve.computeFrenetFrames(STEM_N, false);
+        const p = new T.Vector3();
+        for (let i = 0; i <= STEM_N; i++) {
+            const t = i / STEM_N;
+            curve.getPoint(t, p);
+            let r = lerp(0.07, 0.044, Math.pow(t, 0.7));
+            for (let k = 0; k < NODES.length; k++) { const d = (t - NODES[k]) / 0.022; r *= 1 + 0.16 * Math.exp(-d * d); }
+            r *= 1 + 0.55 * smooth(0.93, 1, t);                      // the swelling under the flower
+            const N = frames.normals[i], B = frames.binormals[i];
+            for (let j = 0; j <= STEM_R; j++) {
+                const ang = (j / STEM_R) * Math.PI * 2, cs = Math.cos(ang), sn = Math.sin(ang);
+                const o = (i * (STEM_R + 1) + j) * 3;
+                stemPos[o] = p.x + r * (cs * N.x + sn * B.x);
+                stemPos[o + 1] = p.y + r * (cs * N.y + sn * B.y);
+                stemPos[o + 2] = p.z + r * (cs * N.z + sn * B.z);
+            }
+        }
+        stemGeometry.attributes.position.needsUpdate = true;
+        stemGeometry.computeVertexNormals();
+    }
+
     let curSink = 0;
     function updateStem(wilt) {
         const rise = Math.pow(wilt, 1.2) * 1.5;                 // the bud sits lower while it is limp
@@ -363,9 +489,7 @@
         stemPoints[4].y -= sink;
         curve.arcLengthDivisions = 40;
         curve.updateArcLengths();
-        const old = stemMesh.geometry;
-        stemMesh.geometry = new T.TubeGeometry(curve, 42, 0.05, 8, false);
-        old.dispose();
+        buildStem();
 
         curve.getTangent(1, tmpTangent);
         head.position.copy(stemPoints[4]);
@@ -380,10 +504,13 @@
             leaf.mesh.rotation.z = lerp(0.42, -0.5, wilt);
         });
         thorns.forEach((thorn) => {
-            curve.getPoint(thorn.userData.at, tmpV);
-            thorn.position.copy(tmpV);
-            thorn.rotation.set(0, 0, -thorn.userData.side * 1.15);
-            thorn.position.x += thorn.userData.side * 0.04;
+            const u = thorn.userData;
+            curve.getPoint(u.at, tmpV);
+            curve.getTangent(u.at, tmpTangent);
+            const lean = Math.atan2(-tmpTangent.x, tmpTangent.y);          // follow the stem's lean
+            thorn.rotation.set(0, u.yaw, lean - u.side * 1.15);
+            const rad = 0.048 * (1 - 0.35 * u.at);
+            thorn.position.set(tmpV.x + Math.cos(u.yaw) * u.side * rad, tmpV.y, tmpV.z - Math.sin(u.yaw) * u.side * rad);
         });
     }
 

@@ -801,7 +801,7 @@ a { color: var(--berry); text-underline-offset: 3px; }
     transform: rotate(var(--r));
 }
 
-.fallen { position: absolute; left: var(--hx, 50%); top: var(--hy, 56%); width: 0; height: 0; pointer-events: none; opacity: calc((1 - var(--v)) * 1.1); }
+.fallen { position: absolute; left: var(--hx, 50%); top: calc(var(--hy, 56%) + var(--hs, 240px) * .32); width: 0; height: 0; pointer-events: none; opacity: calc((1 - var(--v)) * 1.1); }
 .fallen span {
     position: absolute;
     left: 0;
