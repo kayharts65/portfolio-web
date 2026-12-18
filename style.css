@@ -740,22 +740,7 @@ a { color: var(--berry); text-underline-offset: 3px; }
         linear-gradient(180deg, #0D0920 0%, #1A1235 36%, #2B1B53 68%, #3A2466 100%);
 }
 
-/* ---------- Fairy lights ---------- */
 
-.layer-lights { overflow: visible; }
-.layer-lights .bulb { transform-box: fill-box; }
-.layer-lights .halo {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: twinkle var(--t) ease-in-out var(--d) infinite;
-}
-.layer-lights .garland.far { filter: blur(1.4px); opacity: .8; }
-.layer-lights .garland.mid { opacity: .95; }
-@keyframes twinkle {
-    0%, 100% { opacity: .3; transform: scale(.55); }
-    45%      { opacity: 1;  transform: scale(1.05); }
-    70%      { opacity: .7; transform: scale(.8); }
-}
 
 
 .vignette {
@@ -783,11 +768,11 @@ a { color: var(--berry); text-underline-offset: 3px; }
 }
 .motes { position: absolute; inset: 0; pointer-events: none; }
 
-.fallen { position: absolute; inset: 0; pointer-events: none; opacity: calc((1 - var(--v)) * 1.1); }
+.fallen { position: absolute; left: var(--hx, 50%); top: var(--hy, 56%); width: 0; height: 0; pointer-events: none; opacity: calc((1 - var(--v)) * 1.1); }
 .fallen span {
     position: absolute;
-    left: 50%;
-    top: 56%;
+    left: 0;
+    top: 0;
     width: 18px;
     height: 24px;
     border-radius: 60% 60% 55% 55% / 70% 70% 40% 40%;
@@ -802,189 +787,93 @@ a { color: var(--berry); text-underline-offset: 3px; }
     100% { transform: translate(var(--x), 46vh) rotate(calc(var(--r) * 6)); opacity: 0; }
 }
 
-/* ---------- The rose ---------- */
+/* ---------- The rose (a 3D canvas, see rose3d.js) ---------- */
 
-.rose-wrap {
-    --S: min(92vw, 76vh, 640px);
-    --S: min(92vw, 76svh, 640px);
-    --u: calc(var(--S) / 600);
+.rose-canvas {
     position: absolute;
-    left: 50%;
-    top: calc(57% - 8% * var(--z));
-    width: var(--S);
-    height: var(--S);
-    margin: calc(var(--S) / -2) 0 0 calc(var(--S) / -2);
-    transform: scale(calc(.42 + .58 * var(--z)));
-    transform-origin: 50% 50%;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
 }
 
+/* Crimson light that glows around the head wherever it is on screen */
 .rose-halo {
     position: absolute;
-    inset: -34%;
+    left: var(--hx, 50%);
+    top: var(--hy, 58%);
+    width: calc(var(--hs, 240px) * 3);
+    height: calc(var(--hs, 240px) * 3);
+    transform: translate(-50%, -50%);
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(225, 40, 95, .72), rgba(210, 30, 85, .26) 38%, transparent 68%);
+    background: radial-gradient(circle, rgba(225, 40, 95, .55), rgba(210, 30, 85, .2) 40%, transparent 68%);
     opacity: calc(.7 + .3 * var(--v));
     pointer-events: none;
     animation: halo 4.6s ease-in-out infinite alternate;
 }
 @keyframes halo { from { scale: .93; } to { scale: 1.07; } }
 
-/* The enchanted rose: limp on the outside, light glowing from within */
-.rose-core {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: calc(var(--u) * 200);
-    height: calc(var(--u) * 200);
-    margin: calc(var(--u) * -100) 0 0 calc(var(--u) * -100);
-    transform: scale(calc(.74 + .26 * var(--v)));
-    pointer-events: none;
-}
-.rose-glow {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 84%;
-    height: 84%;
-    margin: -42% 0 0 -42%;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 110, 140, .55), rgba(225, 40, 90, .38) 30%, rgba(210, 30, 85, .12) 52%, transparent 68%);
-    mix-blend-mode: screen;
-    pointer-events: none;
-    animation: ember 3.8s ease-in-out infinite alternate;
-}
-@keyframes ember { from { opacity: .6; scale: .92; } to { opacity: 1; scale: 1.06; } }
-
-.stem {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: calc(var(--u) * 220);
-    height: calc(var(--u) * 1100);
-    margin-left: calc(var(--u) * -110);
-    overflow: visible;
-    filter: saturate(calc(.5 + .5 * var(--v))) brightness(calc(.8 + .2 * var(--v)));
-    -webkit-mask-image: linear-gradient(180deg, #000 0 42%, transparent 78%);
-    mask-image: linear-gradient(180deg, #000 0 42%, transparent 78%);
-}
-.stem-wilt { opacity: calc(1 - var(--v)); }
-.stem-live { opacity: var(--v); }
-.stem .leaf-l { transform-box: fill-box; transform-origin: 100% 50%; transform: rotate(calc((1 - var(--v)) * 38deg)); }
-.stem .leaf-r { transform-box: fill-box; transform-origin: 0% 50%; transform: rotate(calc((1 - var(--v)) * -42deg)); }
-
-.rose-head {
-    position: absolute;
-    inset: 0;
-    transform-origin: 50% 50%;
-    transform:
-        perspective(calc(var(--S) * 2.2))
-        rotateX(calc(8deg + (1 - var(--v)) * 30deg))
-        rotate(calc((1 - var(--v)) * -15deg))
-        translateY(calc((1 - var(--v)) * var(--S) * .06));
-    filter: saturate(calc(.75 + .25 * var(--v))) brightness(calc(.95 + .05 * var(--v))) drop-shadow(0 0 calc(var(--S) * .045) rgba(235, 45, 100, .6));
-}
-
-.ring, .rose-shade { position: absolute; inset: 0; pointer-events: none; }
-
-/* Every petal pivots at the heart of the rose. Wilted petals are cupped shut,
-   twisted and a little smaller; as vitality rises they uncurl and fan open. */
-.petal {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: calc(var(--u) * var(--pw));
-    height: calc(var(--u) * var(--pl));
-    margin-left: calc(var(--u) * var(--pw) / -2);
-    margin-top: calc(var(--u) * var(--pl) * -1);
-    transform-origin: 50% 100%;
-    transform:
-        rotate(calc(var(--a) + (1 - var(--v)) * var(--tw)))
-        perspective(calc(var(--u) * 900))
-        rotateX(calc((var(--cup0) + (1 - var(--v)) * var(--cupk)) * -1deg))
-        scale(calc(.84 + .16 * var(--v)));
-    text-decoration: none;
-    pointer-events: none;
-}
-.petal-art {
-    display: block;
-    width: 100%;
-    height: 100%;
-    filter: drop-shadow(0 calc(var(--u) * 5) calc(var(--u) * 9) rgba(60, 15, 38, .34));
-    transition: transform .35s cubic-bezier(.2, .9, .3, 1.3), filter .3s;
-}
-.petal-art svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.petal .wilt { opacity: calc(1 - var(--v)); }
-.petal .dew { opacity: calc((var(--v) - .55) * 2.2); }
-
-/* A soft shadow into the heart of the flower and a glint of light */
-.rose-shade {
-    background:
-        radial-gradient(circle at 50% 50%, rgba(70, 14, 36, .5), rgba(70, 14, 36, .18) 14%, transparent 26%),
-        radial-gradient(ellipse at 34% 26%, rgba(255, 245, 235, .22), transparent 30%);
-}
-
-/* The ring of outer petals is the menu */
-.petal-menu .hit { pointer-events: none; }
-.stage[data-state="bloomed"] .petal-menu .hit { pointer-events: all; }
-.petal-menu .shape { pointer-events: none; }
-.stage[data-state="bloomed"] .petal-menu:hover .petal-art,
-.petal-menu:focus-visible .petal-art {
-    transform: translateY(calc(var(--u) * -10)) scale(1.045);
-    filter: drop-shadow(0 calc(var(--u) * 8) calc(var(--u) * 14) rgba(60, 15, 38, .4)) brightness(1.08) saturate(1.08);
-}
-.petal-menu:focus-visible { outline: none; }
-.petal-menu:focus-visible .shape { stroke: #FFE9A8; stroke-width: 3.5; }
-
-/* Labels live in their own layer above every ring so inner petals never clip them */
-.ring-labels { position: absolute; inset: 0; pointer-events: none; }
-.petal-label {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform:
-        translate(-50%, -50%)
-        rotate(calc(var(--a) + (1 - var(--v)) * var(--tw)))
-        translateY(calc(var(--u) * -205))
-        rotate(calc((var(--a) + (1 - var(--v)) * var(--tw)) * -1));
-    padding: .4em 1.05em;
-    border-radius: 999px;
-    background: rgba(255, 247, 241, .82);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-    color: #5B2A3C;
-    font-size: clamp(.76rem, calc(var(--u) * 20), 1.1rem);
-    font-weight: 600;
-    letter-spacing: .02em;
-    white-space: nowrap;
-    box-shadow: 0 2px 12px rgba(60, 20, 40, .28);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .7s ease 1s, background .25s, color .25s, box-shadow .25s;
-}
-.stage[data-state="bloomed"] .petal-label { opacity: 1; }
-.stage[data-state="bloomed"]:has(.petal-menu[data-page="about"]:hover, .petal-menu[data-page="about"]:focus-visible) .petal-label[data-for="about"],
-.stage[data-state="bloomed"]:has(.petal-menu[data-page="work"]:hover, .petal-menu[data-page="work"]:focus-visible) .petal-label[data-for="work"],
-.stage[data-state="bloomed"]:has(.petal-menu[data-page="experience"]:hover, .petal-menu[data-page="experience"]:focus-visible) .petal-label[data-for="experience"],
-.stage[data-state="bloomed"]:has(.petal-menu[data-page="leadership"]:hover, .petal-menu[data-page="leadership"]:focus-visible) .petal-label[data-for="leadership"],
-.stage[data-state="bloomed"]:has(.petal-menu[data-page="skills"]:hover, .petal-menu[data-page="skills"]:focus-visible) .petal-label[data-for="skills"],
-.stage[data-state="bloomed"]:has(.petal-menu[data-page="contact"]:hover, .petal-menu[data-page="contact"]:focus-visible) .petal-label[data-for="contact"] {
-    background: #FFF3E4;
-    box-shadow: 0 0 0 2px #FFD98A, 0 0 22px rgba(255, 217, 138, .75);
-}
-
-/* Invisible button: click anywhere on the wilted rose to bloom it */
+/* Invisible button over the rose: click it to make it grow all the way (also the keyboard way) */
 .rose-hit {
     position: absolute;
-    left: 14%;
-    top: 14%;
-    width: 72%;
-    height: 72%;
+    left: var(--hx, 50%);
+    top: var(--hy, 58%);
+    width: calc(var(--hs, 240px) * 2.2);
+    height: calc(var(--hs, 240px) * 2.2);
+    transform: translate(-50%, -50%);
     border: 0;
     border-radius: 50%;
     background: transparent;
     cursor: pointer;
 }
 .rose-hit:focus-visible { outline: 3px solid #FFD98A; outline-offset: 6px; }
+
+/* The six outer petals are the menu. Each link floats over its petal; the canvas moves it every frame. */
+.petal-layer { position: absolute; inset: 0; pointer-events: none; }
+.petal-menu {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--pd, 120px);
+    height: var(--pd, 120px);
+    transform: translate(-999px, -999px);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    pointer-events: none;
+}
+.stage[data-state="bloomed"] .petal-menu { pointer-events: auto; cursor: pointer; }
+.petal-menu:focus-visible { outline: 3px solid #FFD98A; outline-offset: 2px; }
+
+.petal-label {
+    padding: .4em 1.05em;
+    border-radius: 999px;
+    background: rgba(255, 247, 241, .86);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    color: #5B2A3C;
+    font-size: clamp(.76rem, 1.05vw, 1.05rem);
+    font-weight: 600;
+    letter-spacing: .02em;
+    white-space: nowrap;
+    box-shadow: 0 2px 12px rgba(20, 5, 20, .4);
+    opacity: 0;
+    transition: opacity .7s ease .5s, background .25s, color .25s, box-shadow .25s;
+}
+.stage[data-state="bloomed"] .petal-label { opacity: 1; }
+.petal-menu:hover .petal-label,
+.petal-menu:focus-visible .petal-label {
+    background: #FFF3E4;
+    box-shadow: 0 0 0 2px #FFD98A, 0 0 22px rgba(255, 217, 138, .75);
+}
+
+/* No WebGL: the text menu becomes the way in */
+.no-webgl .rose-canvas, .no-webgl .rose-halo, .no-webgl .rose-hit, .no-webgl .petal-layer { display: none; }
+.no-webgl .quick-links { left: 14px; right: 14px; max-width: none; justify-content: center; bottom: 40%; font-size: 1.1rem; }
+.no-webgl .hint { bottom: 46%; }
 
 /* ---------- Text on the stage ---------- */
 
@@ -1338,12 +1227,10 @@ html:not(.js) .scrim, html:not(.js) .win-arrow { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .layer-rays, .layer-bokeh i, .layer-lights .halo, .layer-cottage .win, .layer-cottage .smoke,
-    .motes b, .fallen span, .hint, .rose-halo, .rose-glow { animation: none !important; }
-    .layer-lights .halo { opacity: .85; transform: none; }
+    .motes b, .fallen span, .hint, .rose-halo { animation: none !important; }
     .motes, .fallen { display: none; }
     .js .page, .js .page.is-open, .js .page.is-swap { transition: none !important; }
-    .petal-art, .petal-label, .scrim { transition: none !important; }
+    .petal-label, .scrim { transition: none !important; }
 
     *, *::before, *::after {
         transition-duration: 0.01ms !important;

@@ -1,8 +1,8 @@
 // =====================================================
 //  Kayloni Hartsfield: Portfolio scripts
 //
-//  1. The garden: scroll in, wake the wilted rose with your cursor,
-//     click it to bloom.
+//  1. The rose: it starts limp. Scrolling steps closer and makes it
+//     grow upright and bloom (the 3D rose itself lives in rose3d.js).
 //  2. Fairy cursor: a soft light with a sparkle trail.
 //  3. Petal windows: each petal opens a desktop-style window.
 //     Arrows move between pages; Esc, the red dot, or scrolling
@@ -16,9 +16,11 @@
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const finePointer = window.matchMedia("(pointer: fine)").matches;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+const smoothstep = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 
 const stage = document.getElementById("home");
-const roseHead = stage.querySelector(".rose-head");
+const rose = window.Rose3D || { ok: false };
+const has3D = Boolean(rose.ok);
 const roseHit = document.getElementById("rose-hit");
 const petalMenu = document.getElementById("petal-menu");
 const hint = document.getElementById("hint");
@@ -31,68 +33,79 @@ const pageNames = { about: "About me", work: "My work", experience: "Experience"
 let current = null;      // the page window that is open
 let origin = null;       // where the next window should grow from (a petal)
 let bloomed = false;
+let pauseTimer = 0;
+let closedAt = 0, lastWheelAt = 0, wheelGap = 9999;        // when a window last closed (the tail of a scroll-out must not scroll the rose)
 
 
-// ---------- 1. The garden: zoom, vitality, bloom ----------
-//  z : how far you've stepped into the garden (0 far away, 1 up close)
-//  v : how alive the rose is (0 wilted, 1 in full bloom)
-// Scrolling and moving the cursor over the rose raise v a little;
-// clicking the rose blooms it all the way.
+// ---------- 1. The rose: scroll to grow and bloom ----------
+//  z : how far you've scrolled (0 limp bud far away, 1 in full bloom up close)
+//  v : how alive the rose is, worked out from z
+// Scrolling back out lets it droop again.
 
 let z = 0, zTarget = 0;
 let v = 0.08;
-let energy = 0;          // builds up as the cursor moves over the rose
 let frame = 0;
 
-function vitalityTarget() {
-    if (bloomed) return 1;
-    return Math.min(0.72, 0.1 + 0.42 * z + 0.3 * energy);
-}
+const vitalityFor = (value) => 0.08 + 0.92 * smoothstep(0.06, 0.96, value);
 
 function tick() {
     frame = 0;
-    const target = vitalityTarget();
-    z += (zTarget - z) * (reduceMotion ? 1 : 0.09);
-    v += (target - v) * (reduceMotion ? 1 : bloomed ? 0.035 : 0.07);
-    if (Math.abs(zTarget - z) < 0.0008) z = zTarget;
-    if (Math.abs(target - v) < 0.0008) v = target;
+    z += (zTarget - z) * (reduceMotion ? 1 : 0.07);
+    if (Math.abs(zTarget - z) < 0.0006) z = zTarget;
+    v = vitalityFor(z);
+
+    if (!bloomed && z >= 0.985) setBloomed(true);
+    else if (bloomed && z < 0.93) setBloomed(false);
 
     stage.style.setProperty("--z", z.toFixed(4));
     stage.style.setProperty("--v", v.toFixed(4));
+    if (has3D) rose.set(z, v);
     updateHint();
 
-    if (z !== zTarget || v !== target) frame = requestAnimationFrame(tick);
+    if (z !== zTarget) frame = requestAnimationFrame(tick);
 }
 const wake = () => { if (!frame) frame = requestAnimationFrame(tick); };
 
 let hintText = "";
 function updateHint() {
     let text;
-    if (bloomed) text = "Choose a petal";
-    else if (zTarget < 0.12) text = finePointer ? "Scroll to step into the garden" : "Swipe up to step into the garden";
-    else if (v < 0.5) text = finePointer ? "Move your light over the rose to wake it" : "Drag a finger over the rose to wake it";
-    else text = finePointer ? "Now click the rose" : "Now tap the rose";
+    if (!has3D) text = "Choose a page below";
+    else if (bloomed) text = "Choose a petal";
+    else if (zTarget < 0.06) text = finePointer ? "Scroll to help the rose grow" : "Swipe up to help the rose grow";
+    else text = finePointer ? "Keep scrolling and watch it come back to life" : "Keep swiping and watch it come back to life";
     if (text !== hintText) { hint.textContent = text; hintText = text; }
 }
 
-function bloom(instant = false) {
-    if (bloomed) return;
-    bloomed = true;
-    zTarget = 1;
-    stage.dataset.state = "bloomed";
-    petalMenu.inert = false;
-    roseHit.hidden = true;
-    if (instant || reduceMotion) { z = 1; v = 1; }
-    else burstFromRose();
-    wake();
+function setBloomed(flag) {
+    if (flag === bloomed) return;
+    bloomed = flag;
+    stage.dataset.state = flag ? "bloomed" : "intro";
+    petalMenu.inert = !flag;
+    roseHit.hidden = flag;
+    if (flag && !reduceMotion) burstFromRose();
 }
 
-roseHit.addEventListener("click", () => bloom());
+// Grow the rose all the way (the quick links, shared links and the rose itself use this)
+function growFully(instant = false) {
+    zTarget = 1;
+    if (instant || reduceMotion) { z = 1; tick(); }
+    else wake();
+}
 
-// Scroll / swipe / keys step into the garden (only while no window is open)
+roseHit.addEventListener("click", () => growFully());
+
+// How long since the previous wheel event anywhere (a window's scroll-out counts too)
+window.addEventListener("wheel", () => {
+    const now = performance.now();
+    wheelGap = now - lastWheelAt;
+    lastWheelAt = now;
+}, { capture: true, passive: true });
+
+// Scroll / swipe / keys grow the rose (only while no window is open)
 stage.addEventListener("wheel", (event) => {
     if (current) return;
     event.preventDefault();
+    if (performance.now() - closedAt < 3000 && wheelGap < 250) return;   // still the scroll-out that closed the window
     const dy = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
     zTarget = clamp(zTarget + dy * 0.0011, 0, 1);
     wake();
@@ -105,21 +118,25 @@ stage.addEventListener("touchmove", (event) => {
     const touch = event.touches[0];
     zTarget = clamp(zTarget + (touchY - touch.clientY) * 0.004, 0, 1);
     touchY = touch.clientY;
-    addEnergy(touch.clientX, touch.clientY, 14);
     event.preventDefault();
     wake();
 }, { passive: false });
 
-// Moving the light over the rose slowly brings it back to life
-function addEnergy(x, y, moved) {
-    if (bloomed) return;
-    const box = roseHead.getBoundingClientRect();
-    const radius = box.width / 2 || 1;
-    const distance = Math.hypot(x - (box.left + box.width / 2), y - (box.top + box.height / 2)) / radius;
-    if (distance < 1.3) {
-        energy = Math.min(1, energy + moved * 0.0016 * (1.35 - distance));
-        wake();
-    }
+// Hovering or focusing a menu petal lights it up on the rose
+petalMenu.addEventListener("pointerover", (event) => {
+    const link = event.target.closest(".petal-menu");
+    if (link && has3D) rose.hover(link.dataset.page);
+});
+petalMenu.addEventListener("pointerout", () => { if (has3D) rose.hover(null); });
+petalMenu.addEventListener("focusin", (event) => {
+    const link = event.target.closest(".petal-menu");
+    if (link && has3D) rose.hover(link.dataset.page);
+});
+petalMenu.addEventListener("focusout", () => { if (has3D) rose.hover(null); });
+
+if (!has3D) {
+    document.documentElement.classList.add("no-webgl");
+    roseHit.hidden = true;
 }
 
 
@@ -142,9 +159,8 @@ function sprinkle(x, y, { spread = 40, fall = 50, size = 8, star = false } = {})
 }
 
 function burstFromRose() {
-    const box = roseHead.getBoundingClientRect();
-    const cx = box.left + box.width / 2;
-    const cy = box.top + box.height / 2;
+    const cx = has3D ? rose.head.x : window.innerWidth / 2;
+    const cy = has3D ? rose.head.y : window.innerHeight / 2;
     for (let i = 0; i < 46; i++) {
         sprinkle(cx, cy, { spread: 520, fall: (Math.random() - 0.5) * 480, size: 12, star: i % 3 === 0 });
     }
@@ -166,7 +182,7 @@ document.addEventListener("pointermove", (event) => {
         sprinkle(event.clientX, event.clientY, { star: Math.random() < 0.3 });
     }
 
-    if (!current) addEnergy(event.clientX, event.clientY, Math.hypot(event.movementX, event.movementY));
+    if (has3D) rose.pointer((event.clientX / window.innerWidth - 0.5) * 2, (event.clientY / window.innerHeight - 0.5) * 2);
 });
 document.addEventListener("pointerleave", () => glow.classList.remove("on"));
 
@@ -178,14 +194,15 @@ document.addEventListener("click", (event) => {
     const link = event.target.closest('a[href^="#"]');
     if (!link || !pageIds.includes(link.getAttribute("href").slice(1))) return;
     if (current) { origin = null; return; }
-    const spot = (link.querySelector(".hit") || link).getBoundingClientRect();
+    const spot = link.getBoundingClientRect();
     origin = { x: spot.left + spot.width / 2, y: spot.top + spot.height / 2 };
 });
 
 function petalCenter(id) {
-    const hit = document.querySelector(`.petal-menu[data-page="${id}"] .hit`);
-    if (!hit) return null;
-    const box = hit.getBoundingClientRect();
+    const link = document.querySelector(`.petal-menu[data-page="${id}"]`);
+    if (!link) return null;
+    const box = link.getBoundingClientRect();
+    if (box.right < 0 || box.bottom < 0) return null;     // the rose hasn't placed it yet
     return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
 }
 
@@ -217,7 +234,7 @@ function showPage(id, { instant = false } = {}) {
     if (next === current) return;
 
     if (next) {
-        if (!bloomed) bloom(instant);   // the quick links and shared links bloom the rose first
+        if (!bloomed) growFully(instant);   // the quick links and shared links grow the rose first
         const previous = current;
 
         if (previous) {                  // arrow or link from another window: cross-fade
@@ -236,6 +253,8 @@ function showPage(id, { instant = false } = {}) {
         next.classList.add("is-open");
         document.body.classList.add("page-open");
         stage.inert = true;
+        clearTimeout(pauseTimer);
+        pauseTimer = setTimeout(() => { if (has3D && current) rose.pause(true); }, 900);
         updateArrows(id);
         document.title = `${pageNames[id]} | Kayloni Hartsfield`;
 
@@ -259,6 +278,9 @@ function closePage() {
     document.body.classList.remove("page-open");
     arrowPrev.hidden = arrowNext.hidden = true;
     stage.inert = false;
+    closedAt = performance.now();
+    clearTimeout(pauseTimer);
+    if (has3D) rose.pause(false);
     document.title = "Kayloni Hartsfield | Software Development · Project Management · UI/UX";
     current = null;
 
@@ -297,7 +319,7 @@ document.addEventListener("keydown", (event) => {
     // Keyboard version of scrolling into the garden
     if (event.target === document.body || stage.contains(event.target)) {
         const step = { ArrowDown: 0.25, PageDown: 0.5, ArrowUp: -0.25, PageUp: -0.5 }[event.key];
-        if (step && !bloomed) { event.preventDefault(); zTarget = clamp(zTarget + step, 0, 1); wake(); }
+        if (step) { event.preventDefault(); zTarget = clamp(zTarget + step, 0, 1); wake(); }
     }
 });
 
