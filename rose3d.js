@@ -152,10 +152,12 @@
     const rho = new Float32Array(NW + 1);
     const yy = new Float32Array(NW + 1);
     const tmpColor = new T.Color();
+    const tmpLimp = new T.Color();
+    const emLimp = new T.Color(0x8a2c44), emOpen = new T.Color(0x5a0a22);
     const C = {
         deep: new T.Color(0x2c0715), mid: new T.Color(0x560a1c), lip: new T.Color(0x84203d),
         edge: new T.Color(0xa63a52), dried: new T.Color(0x9a4668), hover: new T.Color(0xff93b2),
-        sepal: new T.Color(0x3f7a4a), sepalDry: new T.Color(0x5a5a3a), claw: new T.Color(0xc77c8c), crisp: new T.Color(0x4a2a24),
+        sepal: new T.Color(0x3f7a4a), sepalDry: new T.Color(0x5a5a3a), limpA: new T.Color(0x5a0d22), limpB: new T.Color(0xb0405c), claw: new T.Color(0xc77c8c), crisp: new T.Color(0x4a2a24),
     };
 
     // petal outline: narrow claw at the base, widest about 60% up, rounded tip
@@ -234,15 +236,14 @@
                         tmpColor.copy(C.deep).lerp(C.mid, smooth(0.02, 0.5, w));
                         tmpColor.lerp(C.lip, smooth(0.45, 1, w) * 0.78);
                         tmpColor.lerp(C.edge, smooth(0.8, 1, w) * 0.4 + au * au * au * 0.18 * edgeFade);
-                        tmpColor.lerp(C.lip, wilt * 0.95 * smooth(0.0, 0.7, w));
-                        tmpColor.lerp(C.edge, wilt * 0.35 * smooth(0.3, 1, w));
+                        tmpColor.lerp(tmpLimp.copy(C.limpA).lerp(C.limpB, smooth(0.1, 1, w)), wilt * 0.92);   // limp petals match the fallen ones
                         tmpColor.lerp(C.dried, wilt * 0.17 * Math.pow(w, 0.5));
                         tmpColor.lerp(C.crisp, wilt * 0.3 * smooth(0.9, 1, w) * (0.6 + 0.4 * Math.sin(u * 9 + sp.ph)));   // dry papery edges
                         // velvet: fine veins running up the petal, gently stronger at the lip
                         tmpColor.multiplyScalar(1 + 0.06 * Math.sin(u * 15 + sp.ph) * smooth(0.08, 0.6, w) + 0.035 * Math.sin(u * 37 + w * 6 + sp.ph * 2) * smooth(0.2, 0.8, w));
                         tmpColor.multiplyScalar(1 + 0.09 * Math.sin(u * 2.6 + w * 4.5 + sp.ph) * Math.sin(w * 6.3 + sp.ph * 1.9));   // soft mottling, like real velvet
                         if (hov > 0) tmpColor.lerp(C.hover, hov * 0.45);
-                        const shade = lerp(0.56, 1, smooth(0, 0.62, w)) * lerp(0.78, 1, smooth(0, 0.85, t * 1.25)) * (1 + 0.7 * wilt);
+                        const shade = lerp(0.56, 1, smooth(0, 0.62, w)) * lerp(0.78, 1, smooth(0, 0.85, t * 1.25)) * (1 + 0.45 * wilt);
                         tmpColor.multiplyScalar(shade * (1 + wilt * (0.16 * Math.sin(s * 2.3 + 0.7) - 0.4 * au * au * au * au)));
                     }
                     colors[p] = tmpColor.r; colors[p + 1] = tmpColor.g; colors[p + 2] = tmpColor.b;
@@ -479,9 +480,9 @@
         stemPoints[0].set(0, -6.2, 0);
         // an S-shaped stem that arches over, like the enchanted rose in the fairy tale
         stemPoints[1].set(-wilt * 0.12, -4.1, 0);
-        stemPoints[2].set(-wilt * 0.04, -2.3 - rise * 0.3, 0);
-        stemPoints[3].set(wilt * 0.16, -0.65 - rise * 0.35, 0);
-        stemPoints[4].set(wilt * 0.6, -rise * 1.0 - wilt * 0.4, 0);
+        stemPoints[2].set(wilt * 0.1, -2.3 - rise * 0.3, 0);
+        stemPoints[3].set(wilt * 0.5, -0.4 - rise * 0.2, 0);
+        stemPoints[4].set(wilt * 0.92, -rise * 1.0 - wilt * 0.45, 0);
         // the whole flower sinks down while it is dead and rises as it grows
         const sink = Math.pow(wilt, 1.15) * 2.1;
         curSink = sink;
@@ -564,7 +565,8 @@
         fillBank(sepals, v, 0, hoverOf);
 
         heart.intensity = lerp(8, 6, v) * (reduceMotion ? 1 : 0.92 + 0.08 * Math.sin(sec * 1.7));
-        petalMaterial.emissiveIntensity = lerp(0.85, 0.3, v);
+        petalMaterial.emissiveIntensity = lerp(0.4, 0.3, v);
+        petalMaterial.emissive.copy(emLimp).lerp(emOpen, v);
 
         const dist = placeCamera(sec);
         key.target.position.copy(head.position);
