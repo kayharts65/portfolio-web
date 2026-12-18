@@ -212,11 +212,11 @@
                     let delta = q / (rho[j] + 0.1);
                     delta = clamp(delta, -1.75, 1.75);
                     // ruffled lip and a lift at the edges
-                    const ruffle = sp.rf * edgeFade * (0.022 * Math.sin(u * 4.6 + sp.ph) + 0.01 * Math.sin(u * 11 + sp.ph * 1.7 + w * 3)) * (0.35 + 0.65 * v);
-                    const curl = edgeFade * u * u * (0.06 * (0.5 + t) + 0.1 * t * t * t);
+                    const ruffle = sp.rf * edgeFade * (0.02 * Math.sin(u * 4.2 + sp.ph) + 0.004 * Math.sin(u * 9 + sp.ph * 1.7 + w * 3)) * (0.35 + 0.65 * v);
+                    const curl = edgeFade * u * u * (0.05 * (0.5 + t) + 0.03 * t * t * t);
                     // the outer petals roll their lips back and have a tiny notch at the tip
-                    const roll = (0.04 + 0.07 * t * t) * smooth(0.8, 1, w) * (0.35 + 0.65 * v) * (sp.sepal ? 0 : 1);
-                    const notch = (sp.sepal ? 0 : 0.03 * t) * smooth(0.92, 1, w) * Math.exp(-u * u * 12);
+                    const roll = (0.03 + 0.025 * t * t) * smooth(0.8, 1, w) * (0.35 + 0.65 * v) * (sp.sepal ? 0 : 1);
+                    const notch = (sp.sepal ? 0 : 0.008 * t) * smooth(0.92, 1, w) * Math.exp(-u * u * 12);
                     const rr = rho[j] + ruffle + curl * 0.6 + roll;
                     const yv = yy[j] - curl * 0.5 + roll * 0.7 - notch;
                     const a = sp.phi + delta;
@@ -231,17 +231,16 @@
                     } else {
                         const au = Math.abs(u);
                         tmpColor.copy(C.deep).lerp(C.mid, smooth(0.02, 0.5, w));
-                        tmpColor.lerp(C.lip, smooth(0.45, 1, w) * (0.55 + 0.35 * t));
+                        tmpColor.lerp(C.lip, smooth(0.45, 1, w) * 0.78);
                         tmpColor.lerp(C.edge, smooth(0.8, 1, w) * 0.4 + au * au * au * 0.18 * edgeFade);
                         tmpColor.lerp(C.lip, wilt * 0.95 * smooth(0.0, 0.7, w));
                         tmpColor.lerp(C.edge, wilt * 0.35 * smooth(0.3, 1, w));
-                        tmpColor.lerp(C.dried, wilt * 0.35 * t * Math.pow(w, 0.5));
-                        tmpColor.lerp(C.claw, t * 0.34 * (1 - smooth(0.0, 0.3, w)));           // pale heel where the petal joins
-                        tmpColor.lerp(C.crisp, wilt * 0.55 * t * smooth(0.86, 1, w) * (0.6 + 0.4 * Math.sin(u * 9 + sp.ph)));   // dry papery edges
+                        tmpColor.lerp(C.dried, wilt * 0.17 * Math.pow(w, 0.5));
+                        tmpColor.lerp(C.crisp, wilt * 0.3 * smooth(0.9, 1, w) * (0.6 + 0.4 * Math.sin(u * 9 + sp.ph)));   // dry papery edges
                         // velvet: fine veins running up the petal, gently stronger at the lip
-                        tmpColor.multiplyScalar(1 + (0.05 + 0.04 * t) * Math.sin(u * 15 + sp.ph) * smooth(0.08, 0.6, w) + 0.035 * Math.sin(u * 37 + w * 6 + sp.ph * 2) * smooth(0.2, 0.8, w));
+                        tmpColor.multiplyScalar(1 + 0.06 * Math.sin(u * 15 + sp.ph) * smooth(0.08, 0.6, w) + 0.035 * Math.sin(u * 37 + w * 6 + sp.ph * 2) * smooth(0.2, 0.8, w));
                         if (hov > 0) tmpColor.lerp(C.hover, hov * 0.45);
-                        const shade = lerp(0.56, 1, smooth(0, 0.62, w)) * lerp(0.62, 1, smooth(0, 0.85, t * 1.25)) * (1 + 0.3 * wilt);
+                        const shade = lerp(0.56, 1, smooth(0, 0.62, w)) * lerp(0.78, 1, smooth(0, 0.85, t * 1.25)) * (1 + 0.3 * wilt);
                         tmpColor.multiplyScalar(shade * (1 + wilt * (0.16 * Math.sin(s * 2.3 + 0.7) - 0.22 * au * au * au * au)));
                     }
                     colors[p] = tmpColor.r; colors[p + 1] = tmpColor.g; colors[p + 2] = tmpColor.b;
