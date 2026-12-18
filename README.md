@@ -15,30 +15,31 @@ python3 -m http.server 8080
 ## Project structure
 
 ```
-index.html                     # Rose garden scene + one <section class="page"> window per petal
+index.html                     # Home scene + one <section class="page"> window per petal
 style.css                      # Design tokens, layout, responsive + accessibility styles
-script.js                      # Zoom/wake/bloom engine, fairy sparkles, page windows + router, filters, copy-email
+script.js                      # Scroll-to-grow engine, fairy sparkles, page windows + router, filters, copy-email
+rose3d.js                      # The 3D rose (three.js): petals, stem, lighting, menu placement
 assets/
+  vendor/three.min.js          # three.js r158 (MIT licence in three.LICENSE)
   previews/                    # Screenshots of each project (used in the Work list)
   photos/                      # Your personal photos go here (see below)
   docs/Kayloni_Hartsfield_Resume.pdf
 ```
 
-## How the rose garden works
+## How the rose works
 
-The home screen is a misty violet gradient with twinkling fairy lights, a few threads of glowing rain, and an **enchanted rose**: limp and drooping like it is dying, but glowing with light from within.
+The home screen is a misty violet night with a few threads of glowing rain and an **enchanted rose**: limp and nodding at first, but with a crimson light glowing inside it.
 
-1. **Scroll in** (or pinch / swipe up on a phone) to step toward the rose.
-2. **Wake it with your fairy light.** Moving the cursor over the rose (or dragging a finger on touch screens) leaves sparkles and slowly brings it back to life.
-3. **Click the rose** and it blooms. The six outer petals are the menu: About me, My work, Experience, Leadership, Skills, Contact.
-4. **Click a petal** and its page opens as a desktop-style window that grows out of the petal. Use the **‹ ›** arrows (or the Left/Right arrow keys) for the next petal page.
-5. **Return to the rose** with **Esc**, the red window dot, scrolling up past the top of the page, or swiping down on a phone.
+1. **Scroll** (or swipe up on a phone) and the rose grows: the stem straightens, the head lifts, and the petals unfurl, while the camera steps closer.
+2. At the end of the scroll it is in **full bloom** and the six outer petals become the menu: About me, My work, Experience, Leadership, Skills, Contact. Hover a petal to light it up.
+3. **Click a petal** and its page opens as a desktop-style window that grows out of the petal. Use the **‹ ›** arrows (or the Left/Right arrow keys) for the next petal page.
+4. **Return to the rose** with **Esc**, the red window dot, scrolling up past the top of the page, or swiping down on a phone. Scrolling back out makes the rose droop again.
 
-Deep links such as `yoursite.com/#work` skip the animation and open straight to that page. A visible **"Skip the magic"** text menu at the bottom lets anyone jump to a page without playing with the rose, and `prefers-reduced-motion` and no-JS visitors get a plain, readable page.
+Clicking the rose itself (or tabbing to it and pressing Enter) grows it all the way. Deep links such as `yoursite.com/#work` skip the animation and open straight to that page. A visible **"Skip the magic"** text menu at the bottom lets anyone jump to a page without scrolling, `prefers-reduced-motion` visitors get no sway or falling rain, and no-JS visitors get a plain, readable page.
 
-**How it's built:** the scene is plain HTML/SVG. Two CSS variables on `.stage` drive everything: `--z` (how far you've zoomed in, 0 to 1) and `--v` (how alive the rose is, 0 limp to 1 in full bloom). `script.js` eases them each frame from scroll, cursor, and click input, and the CSS turns them into petal rotation, cupping, dried-edge tint, and head droop. The rose is five rings of layered petals (`.ring0` to `.ring4`) around a spiral heart (`.rose-core`). The outer ring is the clickable menu; the others are decoration. The enchanted glow comes from three things that stay on even when the rose is limp: a pink light layer inside each petal, `.rose-glow` over the heart, and `.rose-halo` behind the head. The background is a single CSS gradient (`.layer-sky`) with a faint film grain, a sparse `.layer-rain` of glowing threads, and the fairy lights, one SVG layer (`.layer-lights`) whose bulbs twinkle with CSS animation.
+**How it's built:** `rose3d.js` makes the rose with [three.js](https://threejs.org) (a copy lives in `assets/vendor/`, so there is still no build step and no network needed). Around 36 curved petal surfaces are laid out in a spiral using the golden angle, like a real rose, inside a ring of six larger menu petals. Two numbers drive everything: `z` (how far you've scrolled) and `v` (how alive the rose is, worked out from `z`). Low `v` bends the stem so the head nods, closes the bud and lets the outer petals hang down, dried and mauve at the edges. High `v` raises the head, lifts and unfurls the petals, and turns them velvet crimson. A crimson point light burns in the heart of the rose the whole time. Each frame the canvas also moves the six menu links so they sit on their petals. To change the look, tweak the palette (`C`), the lights, and the petal parameters (`fillBank`) in `rose3d.js`. If WebGL is unavailable, the page falls back to the text menu.
 
-**Adding a petal page:** add a `<section class="page" id="name">` and a matching `<a class="petal petal-menu" data-page="name">` in the outer ring plus a `.petal-label` entry. Six petals sit 60° apart (`--a`), so re-space them if you change the count.
+**The background** is one CSS gradient (`.layer-sky`) with a faint film grain, a sparse `.layer-rain` of glowing threads, and drifting dust.
 
 ## Adding your photos
 

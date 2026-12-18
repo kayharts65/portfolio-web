@@ -150,6 +150,16 @@ Replaces the cozy-room / lo-fi flower home screen.
 - **A more realistic rose:** deep crimson velvet petals with bright rim light on the edges, layered rings, and a tight spiral whorl at the heart.
 - **Beauty and the Beast effect:** when dormant the rose droops and its petals look dried, but crimson light glows from inside it (pulsing halo, glowing heart, glowing edge), and glowing petals slowly fall. Waking and blooming brightens it to full colour.
 
+## Update 7: a real 3D rose that grows as you scroll
+- **A genuinely 3D rose** (three.js) replaces the drawn one: about 36 curved petals in a golden-angle spiral, velvet crimson with rim light, a dark spiral heart, sepals, a thorned stem and leaves.
+- **Scroll drives it.** It starts limp: the head nods on a bent stem, the outer petals hang and look dried, and a crimson light glows inside. Scrolling straightens the stem, lifts the head and unfurls the petals into full bloom, and scrolling back out lets it droop again. Cursor-waking and click-to-bloom are gone; clicking the rose still grows it all the way.
+- **Menu:** the six outer petals are links that follow their petals on screen; hovering one lights it up.
+- **Fairy lights removed** from the top of the page.
+- **Footer** now says Houston, TX.
+- **Career Match** now says it was a freshman Engineering Design group project and that the team used Figma for the layout.
+- **Fallback:** without WebGL the page shows the text menu instead.
+- **Scroll-out fix:** the tail of a scroll-out gesture no longer scrolls the rose back down after a window closes.
+
 ## Still to do
 - [x] Headshot added
 - [ ] Add `assets/photos/about.jpg` (candid photo) and optional `leadership.jpg`
