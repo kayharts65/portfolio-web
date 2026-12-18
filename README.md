@@ -26,7 +26,7 @@ assets/
 
 ## How the rose garden works
 
-The home screen is a plum-to-rose gradient with twinkling fairy lights and an **enchanted rose**: limp and drooping like it is dying, but glowing with light from within.
+The home screen is a misty violet gradient with twinkling fairy lights, a few threads of glowing rain, and an **enchanted rose**: limp and drooping like it is dying, but glowing with light from within.
 
 1. **Scroll in** (or pinch / swipe up on a phone) to step toward the rose.
 2. **Wake it with your fairy light.** Moving the cursor over the rose (or dragging a finger on touch screens) leaves sparkles and slowly brings it back to life.
@@ -36,7 +36,7 @@ The home screen is a plum-to-rose gradient with twinkling fairy lights and an **
 
 Deep links such as `yoursite.com/#work` skip the animation and open straight to that page. A visible **"Skip the magic"** text menu at the bottom lets anyone jump to a page without playing with the rose, and `prefers-reduced-motion` and no-JS visitors get a plain, readable page.
 
-**How it's built:** the scene is plain HTML/SVG. Two CSS variables on `.stage` drive everything: `--z` (how far you've zoomed in, 0 to 1) and `--v` (how alive the rose is, 0 limp to 1 in full bloom). `script.js` eases them each frame from scroll, cursor, and click input, and the CSS turns them into petal rotation, cupping, dried-edge tint, and head droop. The rose is five rings of layered petals (`.ring0` to `.ring4`) around a spiral heart (`.rose-core`). The outer ring is the clickable menu; the others are decoration. The enchanted glow comes from three things that stay on even when the rose is limp: a pink light layer inside each petal, `.rose-glow` over the heart, and `.rose-halo` behind the head. The background is a single CSS gradient (`.layer-sky`) and the fairy lights are one SVG layer (`.layer-lights`) whose bulbs twinkle with CSS animation.
+**How it's built:** the scene is plain HTML/SVG. Two CSS variables on `.stage` drive everything: `--z` (how far you've zoomed in, 0 to 1) and `--v` (how alive the rose is, 0 limp to 1 in full bloom). `script.js` eases them each frame from scroll, cursor, and click input, and the CSS turns them into petal rotation, cupping, dried-edge tint, and head droop. The rose is five rings of layered petals (`.ring0` to `.ring4`) around a spiral heart (`.rose-core`). The outer ring is the clickable menu; the others are decoration. The enchanted glow comes from three things that stay on even when the rose is limp: a pink light layer inside each petal, `.rose-glow` over the heart, and `.rose-halo` behind the head. The background is a single CSS gradient (`.layer-sky`) with a faint film grain, a sparse `.layer-rain` of glowing threads, and the fairy lights, one SVG layer (`.layer-lights`) whose bulbs twinkle with CSS animation.
 
 **Adding a petal page:** add a `<section class="page" id="name">` and a matching `<a class="petal petal-menu" data-page="name">` in the outer ring plus a `.petal-label` entry. Six petals sit 60° apart (`--a`), so re-space them if you change the count.
 
