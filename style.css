@@ -735,8 +735,9 @@ a { color: var(--berry); text-underline-offset: 3px; }
 /* Background: just a soft plum-to-rose gradient, with a faint blush where the rose floats */
 .layer-sky {
     background:
-        radial-gradient(ellipse 52% 46% at 50% 52%, rgba(255, 120, 170, .20), transparent 72%),
-        linear-gradient(180deg, #1B1030 0%, #341C55 36%, #5A2A66 66%, #7E3563 100%);
+        radial-gradient(ellipse 80% 26% at 50% 104%, rgba(176, 140, 245, .30), transparent 72%),
+        radial-gradient(ellipse 52% 48% at 50% 50%, rgba(140, 80, 210, .24), transparent 74%),
+        linear-gradient(180deg, #0D0920 0%, #1A1235 36%, #2B1B53 68%, #3A2466 100%);
 }
 
 /* ---------- Fairy lights ---------- */
@@ -790,8 +791,8 @@ a { color: var(--berry); text-underline-offset: 3px; }
     width: 18px;
     height: 24px;
     border-radius: 60% 60% 55% 55% / 70% 70% 40% 40%;
-    background: linear-gradient(160deg, #FF9BBB, #C2417A);
-    box-shadow: 0 0 14px 3px rgba(255, 110, 165, .55);
+    background: linear-gradient(160deg, #F0678A, #8E1636);
+    box-shadow: 0 0 14px 3px rgba(235, 45, 100, .5);
     opacity: 0;
     animation: shed var(--t) ease-in infinite var(--d);
 }
@@ -821,7 +822,7 @@ a { color: var(--berry); text-underline-offset: 3px; }
     position: absolute;
     inset: -34%;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 100, 160, .85), rgba(255, 80, 145, .32) 38%, transparent 68%);
+    background: radial-gradient(circle, rgba(225, 40, 95, .72), rgba(210, 30, 85, .26) 38%, transparent 68%);
     opacity: calc(.7 + .3 * var(--v));
     pointer-events: none;
     animation: halo 4.6s ease-in-out infinite alternate;
@@ -847,7 +848,7 @@ a { color: var(--berry); text-underline-offset: 3px; }
     height: 84%;
     margin: -42% 0 0 -42%;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 175, 205, .8), rgba(255, 90, 150, .42) 30%, rgba(255, 70, 140, .12) 52%, transparent 68%);
+    background: radial-gradient(circle, rgba(255, 110, 140, .55), rgba(225, 40, 90, .38) 30%, rgba(210, 30, 85, .12) 52%, transparent 68%);
     mix-blend-mode: screen;
     pointer-events: none;
     animation: ember 3.8s ease-in-out infinite alternate;
@@ -880,7 +881,7 @@ a { color: var(--berry); text-underline-offset: 3px; }
         rotateX(calc(8deg + (1 - var(--v)) * 30deg))
         rotate(calc((1 - var(--v)) * -15deg))
         translateY(calc((1 - var(--v)) * var(--S) * .06));
-    filter: saturate(calc(.75 + .25 * var(--v))) brightness(calc(.95 + .05 * var(--v))) drop-shadow(0 0 calc(var(--S) * .045) rgba(255, 85, 150, .75));
+    filter: saturate(calc(.75 + .25 * var(--v))) brightness(calc(.95 + .05 * var(--v))) drop-shadow(0 0 calc(var(--S) * .045) rgba(235, 45, 100, .6));
 }
 
 .ring, .rose-shade { position: absolute; inset: 0; pointer-events: none; }
@@ -1349,3 +1350,40 @@ html:not(.js) .scrim, html:not(.js) .win-arrow { display: none; }
         animation-duration: 0.01ms !important;
     }
 }
+
+
+/* Film grain: a faint, static texture so the dark gradient feels like a photograph, not a flat fill */
+.vignette::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    opacity: .07;
+    mix-blend-mode: overlay;
+}
+
+/* Sparse, glowing rain: thin threads of light with a bright bead at the tip, falling slowly through the mist */
+.layer-rain { overflow: hidden; }
+.layer-rain i {
+    position: absolute;
+    left: var(--x);
+    top: calc(var(--h) * -1);
+    width: 1px;
+    height: var(--h);
+    background: linear-gradient(180deg, transparent, rgba(214, 196, 255, var(--o)));
+    filter: blur(var(--b));
+    animation: rain var(--t) linear var(--d) infinite;
+}
+.layer-rain i::after {
+    content: "";
+    position: absolute;
+    left: -2px;
+    bottom: -2px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff, rgba(226, 208, 255, .8) 40%, transparent 72%);
+    box-shadow: 0 0 8px 2px rgba(200, 170, 255, .45);
+}
+@keyframes rain { from { transform: translateY(0); } to { transform: translateY(calc(100vh + var(--h) * 2)); } }
+@media (prefers-reduced-motion: reduce) { .layer-rain { display: none; } }
