@@ -794,10 +794,10 @@ a { color: var(--berry); text-underline-offset: 3px; }
     background: radial-gradient(ellipse, rgba(255, 70, 160, .38), rgba(255, 70, 160, 0) 70%);
 }
 .litter b {
-    position: absolute; left: var(--x); bottom: var(--y, 0px); width: 30px; height: 15px;
+    position: absolute; left: var(--x); bottom: var(--y, 0px); width: 24px; height: 12px;
     border-radius: 70% 30% 65% 35% / 80% 60% 40% 20%;
-    background: linear-gradient(160deg, #ff7aa8, #b81e55);
-    box-shadow: 0 0 14px 3px rgba(255, 70, 150, .5);
+    background: linear-gradient(160deg, #b0405c, #5a0d22);
+    box-shadow: 0 0 10px 1px rgba(190, 40, 90, .3);
     transform: rotate(var(--r));
 }
 
@@ -809,8 +809,8 @@ a { color: var(--berry); text-underline-offset: 3px; }
     width: 18px;
     height: 24px;
     border-radius: 60% 60% 55% 55% / 70% 70% 40% 40%;
-    background: linear-gradient(160deg, #F0678A, #8E1636);
-    box-shadow: 0 0 14px 3px rgba(235, 45, 100, .5);
+    background: linear-gradient(160deg, #a8334f, #4f0a1c);
+    box-shadow: 0 0 10px 1px rgba(170, 30, 70, .35);
     opacity: 0;
     animation: shed var(--t) ease-in infinite var(--d);
 }
@@ -1319,3 +1319,6 @@ html:not(.js) .scrim, html:not(.js) .win-arrow { display: none; }
 }
 
 .project-career .project-body > p:not(.project-meta) + p { margin-top: 16px; }
+
+/* the glowing falling-petal overlay looked cartoonish, so it is switched off */
+.fallen { display: none; }
