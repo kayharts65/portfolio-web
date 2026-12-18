@@ -94,7 +94,7 @@
     head.add(heart);
 
     // ---------- petal surfaces ----------
-    const NU = 22, NW = 28;                 // grid across and along each petal
+    const NU = 30, NW = 38;                 // grid across and along each petal
     const PER = (NU + 1) * (NW + 1);
     const GOLDEN = 137.508 * Math.PI / 180;
 
@@ -110,8 +110,8 @@
 
     const petals = makeBank(specs);
     const petalMaterial = new T.MeshPhysicalMaterial({
-        vertexColors: true, side: T.DoubleSide, roughness: 0.58, metalness: 0,
-        sheen: 1, sheenRoughness: 0.4, sheenColor: new T.Color(0xff5c86),
+        vertexColors: true, side: T.DoubleSide, roughness: 0.52, metalness: 0,
+        sheen: 1, sheenRoughness: 0.32, sheenColor: new T.Color(0xff5c86),
         emissive: new T.Color(0x6e0a28), emissiveIntensity: 0.5,
     });
     petalMaterial.shadowSide = T.DoubleSide;
@@ -153,8 +153,8 @@
     const yy = new Float32Array(NW + 1);
     const tmpColor = new T.Color();
     const C = {
-        deep: new T.Color(0x2a030d), mid: new T.Color(0x5e0719), lip: new T.Color(0x9c1c3f),
-        edge: new T.Color(0xc9476c), dried: new T.Color(0x75616f), hover: new T.Color(0xff93b2),
+        deep: new T.Color(0x34051a), mid: new T.Color(0x5e0719), lip: new T.Color(0x9c1c3f),
+        edge: new T.Color(0xc9476c), dried: new T.Color(0x9a4668), hover: new T.Color(0xff93b2),
         sepal: new T.Color(0x2f5a3a), sepalDry: new T.Color(0x3b3a30),
     };
 
@@ -212,7 +212,7 @@
                     let delta = q / (rho[j] + 0.1);
                     delta = clamp(delta, -1.75, 1.75);
                     // ruffled lip and a lift at the edges
-                    const ruffle = sp.rf * 0.03 * edgeFade * Math.sin(u * 5.2 + sp.ph) * (0.4 + 0.6 * v);
+                    const ruffle = sp.rf * edgeFade * (0.022 * Math.sin(u * 4.6 + sp.ph) + 0.01 * Math.sin(u * 11 + sp.ph * 1.7 + w * 3)) * (0.35 + 0.65 * v);
                     const curl = 0.06 * edgeFade * u * u * (0.5 + t);
                     const rr = rho[j] + ruffle + curl * 0.6;
                     const yv = yy[j] - curl * 0.5;
@@ -230,7 +230,9 @@
                         tmpColor.copy(C.deep).lerp(C.mid, smooth(0.02, 0.5, w));
                         tmpColor.lerp(C.lip, smooth(0.45, 1, w) * (0.55 + 0.35 * t));
                         tmpColor.lerp(C.edge, smooth(0.8, 1, w) * 0.4 + au * au * au * 0.18 * edgeFade);
-                        tmpColor.lerp(C.dried, wilt * 0.95 * Math.pow(w, 0.55));
+                        tmpColor.lerp(C.dried, wilt * (0.5 + 0.5 * t) * Math.pow(w, 0.5));
+                        // velvet: fine veins running up the petal, gently stronger at the lip
+                        tmpColor.multiplyScalar(1 + 0.06 * Math.sin(u * 15 + sp.ph) * smooth(0.08, 0.6, w) + 0.035 * Math.sin(u * 37 + w * 6 + sp.ph * 2) * smooth(0.2, 0.8, w));
                         if (hov > 0) tmpColor.lerp(C.hover, hov * 0.45);
                         const shade = lerp(0.56, 1, smooth(0, 0.62, w)) * lerp(0.62, 1, smooth(0, 0.85, t * 1.25)) * (1 - 0.2 * wilt * w);
                         tmpColor.multiplyScalar(shade);
@@ -344,10 +346,11 @@
     function updateStem(wilt) {
         const rise = Math.pow(wilt, 1.2) * 1.5;                 // the bud sits lower while it is limp
         stemPoints[0].set(0, -6.2, 0);
-        stemPoints[1].set(wilt * 0.22, -4.1, 0);
-        stemPoints[2].set(-wilt * 0.2, -2.3 - rise * 0.4, 0);
-        stemPoints[3].set(-wilt * 0.6, -0.9 - rise * 0.8, 0);
-        stemPoints[4].set(-wilt * 0.95, -rise - wilt * 0.12, 0);
+        // an S-shaped stem that arches over, like the enchanted rose in the fairy tale
+        stemPoints[1].set(-wilt * 0.3, -4.1, 0);
+        stemPoints[2].set(-wilt * 0.12, -2.3 - rise * 0.3, 0);
+        stemPoints[3].set(wilt * 0.2, -0.7 - rise * 0.35, 0);
+        stemPoints[4].set(wilt * 1.25, -rise * 1.05 - wilt * 0.25, 0);
         curve.arcLengthDivisions = 40;
         curve.updateArcLengths();
         const old = stemMesh.geometry;
@@ -356,7 +359,7 @@
 
         curve.getTangent(1, tmpTangent);
         head.position.copy(stemPoints[4]);
-        head.rotation.set(-wilt * 0.2, 0.0, Math.atan2(-tmpTangent.x, tmpTangent.y) - wilt * 1.35);
+        head.rotation.set(-wilt * 0.2, 0.0, Math.atan2(-tmpTangent.x, tmpTangent.y) + wilt * 1.75);
 
         leaves.forEach((leaf) => {
             curve.getPoint(leaf.at, tmpV);
@@ -420,7 +423,7 @@
         fillBank(sepals, v, 0, hoverOf);
 
         heart.intensity = lerp(8, 6, v) * (reduceMotion ? 1 : 0.92 + 0.08 * Math.sin(sec * 1.7));
-        petalMaterial.emissiveIntensity = lerp(0.34, 0.16, v);
+        petalMaterial.emissiveIntensity = lerp(0.5, 0.16, v);
 
         const dist = placeCamera(sec);
         key.target.position.copy(head.position);

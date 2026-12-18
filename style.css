@@ -249,6 +249,8 @@ a { color: var(--berry); text-underline-offset: 3px; }
     align-items: center;
 }
 .about-grid p + p { margin-top: 16px; }
+.about-grid { grid-template-columns: minmax(0, 1fr); }
+.about-grid > div { max-width: 760px; }
 
 .edu-card {
     margin-top: 32px;
@@ -768,6 +770,37 @@ a { color: var(--berry); text-underline-offset: 3px; }
 }
 .motes { position: absolute; inset: 0; pointer-events: none; }
 
+.sparkles { position: absolute; left: var(--hx, 50%); top: var(--hy, 56%); width: 0; height: 0; pointer-events: none; opacity: calc((1 - var(--v)) * 1.25); }
+.sparkles i {
+    position: absolute;
+    left: calc(var(--x) * var(--hs, 240px) / 240); top: calc(var(--y) * var(--hs, 240px) / 240);
+    width: calc(6px * var(--s)); height: calc(6px * var(--s));
+    margin: -3px 0 0 -3px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0, #ff8ad0 38%, rgba(255, 60, 190, 0) 72%);
+    box-shadow: 0 0 10px 2px rgba(255, 90, 200, .55);
+    animation: spark var(--t) ease-in-out var(--d) infinite alternate;
+}
+@keyframes spark {
+    0%   { transform: translate(0, 4px); opacity: .15; }
+    50%  { opacity: 1; }
+    100% { transform: translate(8px, -14px); opacity: .3; }
+}
+
+/* petals that have already fallen, glowing where the stem meets the ground */
+.litter { position: absolute; left: 50%; bottom: 22px; width: 0; height: 0; pointer-events: none; opacity: calc((1 - var(--v)) * 1.2); }
+.litter::before {
+    content: ""; position: absolute; left: -190px; bottom: -34px; width: 380px; height: 96px; border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(255, 70, 160, .38), rgba(255, 70, 160, 0) 70%);
+}
+.litter b {
+    position: absolute; left: var(--x); bottom: var(--y, 0px); width: 30px; height: 15px;
+    border-radius: 70% 30% 65% 35% / 80% 60% 40% 20%;
+    background: linear-gradient(160deg, #ff7aa8, #b81e55);
+    box-shadow: 0 0 14px 3px rgba(255, 70, 150, .5);
+    transform: rotate(var(--r));
+}
+
 .fallen { position: absolute; left: var(--hx, 50%); top: var(--hy, 56%); width: 0; height: 0; pointer-events: none; opacity: calc((1 - var(--v)) * 1.1); }
 .fallen span {
     position: absolute;
@@ -811,6 +844,11 @@ a { color: var(--berry); text-underline-offset: 3px; }
     opacity: calc(.7 + .3 * var(--v));
     pointer-events: none;
     animation: halo 4.6s ease-in-out infinite alternate;
+}
+.rose-halo::before {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(closest-side at 42% 45%, rgba(255, 80, 190, .5), rgba(214, 50, 170, .2) 42%, rgba(214, 50, 170, 0) 100%);
+    opacity: calc(1 - var(--v));
 }
 @keyframes halo { from { scale: .93; } to { scale: 1.07; } }
 
@@ -871,7 +909,7 @@ a { color: var(--berry); text-underline-offset: 3px; }
 }
 
 /* No WebGL: the text menu becomes the way in */
-.no-webgl .rose-canvas, .no-webgl .rose-halo, .no-webgl .rose-hit, .no-webgl .petal-layer { display: none; }
+.no-webgl .rose-canvas, .no-webgl .rose-halo, .no-webgl .sparkles, .no-webgl .litter, .no-webgl .rose-hit, .no-webgl .petal-layer { display: none; }
 .no-webgl .quick-links { left: 14px; right: 14px; max-width: none; justify-content: center; bottom: 40%; font-size: 1.1rem; }
 .no-webgl .hint { bottom: 46%; }
 
@@ -1227,7 +1265,7 @@ html:not(.js) .scrim, html:not(.js) .win-arrow { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .motes b, .fallen span, .hint, .rose-halo { animation: none !important; }
+    .motes b, .fallen span, .sparkles i, .hint, .rose-halo { animation: none !important; }
     .motes, .fallen { display: none; }
     .js .page, .js .page.is-open, .js .page.is-swap { transition: none !important; }
     .petal-label, .scrim { transition: none !important; }
@@ -1274,3 +1312,10 @@ html:not(.js) .scrim, html:not(.js) .win-arrow { display: none; }
 }
 @keyframes rain { from { transform: translateY(0); } to { transform: translateY(calc(100vh + var(--h) * 2)); } }
 @media (prefers-reduced-motion: reduce) { .layer-rain { display: none; } }
+
+/* small screens: the footer links sit where the fallen petals would be */
+@media (max-width: 760px) {
+    .litter { display: none; }
+}
+
+.project-career .project-body > p:not(.project-meta) + p { margin-top: 16px; }
